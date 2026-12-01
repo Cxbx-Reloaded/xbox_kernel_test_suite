@@ -25,13 +25,13 @@ TEST_FUNC(MmAllocateSystemMemory)
     GEN_CHECK_OP(sys_addr, !=, NULL, "SystemMemoryAddress");
     if (sys_addr) {
         is_system_address = IS_SYSTEM_ADDRESS(sys_addr);
-        GEN_CHECK(is_system_address, TRUE, "is_system_address");
+        GEN_CHECK_OP(is_system_address, ==, TRUE, "is_system_address");
 
         is_page_alignment = CHECK_ALIGNMENT((ULONG)sys_addr, PAGE_SIZE);
-        GEN_CHECK(is_page_alignment, TRUE, "is_page_alignment");
+        GEN_CHECK_OP(is_page_alignment, ==, TRUE, "is_page_alignment");
 
         num_of_pages = MmFreeSystemMemory(sys_addr, 100);
-        GEN_CHECK(num_of_pages, 1, "num_of_pages");
+        GEN_CHECK_OP(num_of_pages, ==, 1, "num_of_pages");
     }
 
     // Test #2 - expected failure to allocate memory

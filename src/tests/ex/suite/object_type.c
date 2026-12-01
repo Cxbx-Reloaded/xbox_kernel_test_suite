@@ -15,7 +15,7 @@ TEST_FUNC(ExEventObjectType)
     if (event_handle != INVALID_HANDLE_VALUE) {
         test_passed &= assert_object_header_type(&ExEventObjectType, event_handle);
         BOOL close = CloseHandle(event_handle);
-        GEN_CHECK(close, TRUE, "close handle");
+        GEN_CHECK_OP(close, ==, TRUE, "close handle");
     }
 
     TEST_END();
@@ -31,7 +31,7 @@ TEST_FUNC(ExMutantObjectType)
     if (mutant_handle != INVALID_HANDLE_VALUE) {
         test_passed &= assert_object_header_type(&ExMutantObjectType, mutant_handle);
         BOOL close = CloseHandle(mutant_handle);
-        GEN_CHECK(close, TRUE, "close handle");
+        GEN_CHECK_OP(close, ==, TRUE, "close handle");
     }
 
     TEST_END();
@@ -47,7 +47,7 @@ TEST_FUNC(ExSemaphoreObjectType)
     if (semaphore_handle != INVALID_HANDLE_VALUE) {
         test_passed &= assert_object_header_type(&ExSemaphoreObjectType, semaphore_handle);
         BOOL close = CloseHandle(semaphore_handle);
-        GEN_CHECK(close, TRUE, "close handle");
+        GEN_CHECK_OP(close, ==, TRUE, "close handle");
     }
 
     TEST_END();
@@ -70,7 +70,7 @@ TEST_FUNC(ExTimerObjectType)
     if (timer_handle != INVALID_HANDLE_VALUE) {
         test_passed &= assert_object_header_type(&ExTimerObjectType, timer_handle);
         BOOL close = CloseHandle(timer_handle);
-        GEN_CHECK(close, TRUE, "close handle");
+        GEN_CHECK_OP(close, ==, TRUE, "close handle");
     }
 
     TEST_END();

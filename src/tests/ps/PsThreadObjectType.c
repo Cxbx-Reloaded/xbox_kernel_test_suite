@@ -32,7 +32,7 @@ TEST_FUNC(PsThreadObjectType)
         }
         while(1);
         BOOL close = CloseHandle(thread_handle);
-        GEN_CHECK(close, TRUE, "close handle");
+        GEN_CHECK_OP(close, ==, TRUE, "close handle");
     }
 
     TEST_END();

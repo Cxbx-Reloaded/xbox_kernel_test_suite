@@ -16,7 +16,7 @@ TEST_FUNC(MmFreeSystemMemory)
     GEN_CHECK_OP(sys_addr, !=, NULL, "SystemMemoryAddress");
     if (sys_addr) {
         num_of_pages = MmFreeSystemMemory(sys_addr, 0);
-        GEN_CHECK(num_of_pages, 1, "num_of_pages");
+        GEN_CHECK_OP(num_of_pages, ==, 1, "num_of_pages");
     }
 
     // Test #2 - free two pages
@@ -24,7 +24,7 @@ TEST_FUNC(MmFreeSystemMemory)
     GEN_CHECK_OP(sys_addr, !=, NULL, "SystemMemoryAddress");
     if (sys_addr) {
         num_of_pages = MmFreeSystemMemory(sys_addr, 0);
-        GEN_CHECK(num_of_pages, 2, "num_of_pages");
+        GEN_CHECK_OP(num_of_pages, ==, 2, "num_of_pages");
     }
 
     TEST_END();

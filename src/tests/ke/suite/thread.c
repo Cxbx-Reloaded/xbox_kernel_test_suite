@@ -78,7 +78,7 @@ static BOOL KeResumeSuspendThreadInline(const char* test_name, BOOL suspend, thr
         } __except(EXCEPTION_EXECUTE_HANDLER) {
             catch = 1;
         }
-        GEN_CHECK(catch, 1, "catch");
+        GEN_CHECK_OP(catch, ==, 1, "catch");
         catch = -1;
         __try {
             (void)KeSuspendThread((PKTHREAD)0xBEEF);
@@ -86,7 +86,7 @@ static BOOL KeResumeSuspendThreadInline(const char* test_name, BOOL suspend, thr
         } __except(EXCEPTION_EXECUTE_HANDLER) {
             catch = 1;
         }
-        GEN_CHECK(catch, 1, "catch");
+        GEN_CHECK_OP(catch, ==, 1, "catch");
     }
     else {
         BOOL catch = -1;
@@ -96,7 +96,7 @@ static BOOL KeResumeSuspendThreadInline(const char* test_name, BOOL suspend, thr
         } __except(EXCEPTION_EXECUTE_HANDLER) {
             catch = 1;
         }
-        GEN_CHECK(catch, 1, "catch");
+        GEN_CHECK_OP(catch, ==, 1, "catch");
         catch = -1;
         __try {
             (void)KeResumeThread((PKTHREAD)0xBEEF);
@@ -104,7 +104,7 @@ static BOOL KeResumeSuspendThreadInline(const char* test_name, BOOL suspend, thr
         } __except(EXCEPTION_EXECUTE_HANDLER) {
             catch = 1;
         }
-        GEN_CHECK(catch, 1, "catch");
+        GEN_CHECK_OP(catch, ==, 1, "catch");
     }
 #endif
 
@@ -119,7 +119,7 @@ static BOOL KeResumeSuspendThreadInline(const char* test_name, BOOL suspend, thr
     // Since we are checking Ke functions, we need the actual thread object.
     PETHREAD Thread;
     status = ObReferenceObjectByHandle(hThread, &PsThreadObjectType, (PVOID*)&Thread);
-    GEN_CHECK(NT_SUCCESS(status), TRUE, "status");
+    GEN_CHECK_OP(NT_SUCCESS(status), ==, TRUE, "status");
 
     // Run list of tests
     for (unsigned i =  0; i < total; i++) {
@@ -159,16 +159,16 @@ static BOOL KeResumeSuspendThreadInline(const char* test_name, BOOL suspend, thr
             // If an exception is caught, then don't increment the count
             is_caught = TRUE;
         }
-        GEN_CHECK(is_caught, TRUE, "is_caught");
-        GEN_CHECK(suspend_count, 0x7F, "suspend_count_current");
-        GEN_CHECK(status, STATUS_SUSPEND_COUNT_EXCEEDED, "status_exception");
+        GEN_CHECK_OP(is_caught, ==, TRUE, "is_caught");
+        GEN_CHECK_OP(suspend_count, ==, 0x7F, "suspend_count_current");
+        GEN_CHECK_OP(status, ==, STATUS_SUSPEND_COUNT_EXCEEDED, "status_exception");
 
         suspend_count = KeResumeThread(&Thread->Tcb); // Require to get the updated suspend count which will start decrement from here.
         do {
             suspend_count_old = suspend_count;
             suspend_count = KeResumeThread(&Thread->Tcb);
         } while (suspend_count < suspend_count_old);
-        GEN_CHECK(suspend_count, 0, "suspend_count");
+        GEN_CHECK_OP(suspend_count, ==, 0, "suspend_count");
     }
 
     // End of test, tell the other thread to terminate

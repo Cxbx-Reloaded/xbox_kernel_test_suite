@@ -21,9 +21,9 @@ TEST_FUNC(RtlTimeFieldsToTime)
     time_fields.Milliseconds = 0;
     time_fields.Weekday = 0; // value ignored by the function
     BOOLEAN ok = RtlTimeFieldsToTime(&time_fields, &time);
-    GEN_CHECK(ok, TRUE, "Time converted correctly");
+    GEN_CHECK_OP(ok, ==, TRUE, "Time converted correctly");
     if (ok) {
-        GEN_CHECK(time.QuadPart, 0, "Epoch time is zero");
+        GEN_CHECK_OP(time.QuadPart, ==, 0, "Epoch time is zero");
     }
     
     // Test #2 - 1 ms from the epoch
@@ -36,9 +36,9 @@ TEST_FUNC(RtlTimeFieldsToTime)
     time_fields.Milliseconds = 1;
     time_fields.Weekday = 0;
     ok = RtlTimeFieldsToTime(&time_fields, &time);
-    GEN_CHECK(ok, TRUE, "Time converted correctly");
+    GEN_CHECK_OP(ok, ==, TRUE, "Time converted correctly");
     if (ok) {
-        GEN_CHECK(time.QuadPart, 10000, "1 ms from the epoch time is 10000");
+        GEN_CHECK_OP(time.QuadPart, ==, 10000, "1 ms from the epoch time is 10000");
     }
 
     // Test #3 - 1 s from the epoch
@@ -51,9 +51,9 @@ TEST_FUNC(RtlTimeFieldsToTime)
     time_fields.Milliseconds = 0;
     time_fields.Weekday = 0;
     ok = RtlTimeFieldsToTime(&time_fields, &time);
-    GEN_CHECK(ok, TRUE, "Time converted correctly");
+    GEN_CHECK_OP(ok, ==, TRUE, "Time converted correctly");
     if (ok) {
-        GEN_CHECK(time.QuadPart, 10000000, "1 s from the epoch time is 10000000");
+        GEN_CHECK_OP(time.QuadPart, ==, 10000000, "1 s from the epoch time is 10000000");
     }
 
     // NOTE: Keep above tests (1-3) separated to confirm that the function calculates the time in 100 ns time intervals

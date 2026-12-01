@@ -116,7 +116,7 @@ TEST_FUNC(XcPKEncPublic)
 	// Correct usage
 	memcpy(input_buffer, "\x45\x6e\x63\x72\x79\x70\x74\x20\x6d\x65", 10); // "Encrypt me"
 	ret = XcPKEncPublic(pub_key, input_buffer, output_buffer);
-	GEN_CHECK(ret, 1, "XcPKEncPublic return");
+	GEN_CHECK_OP(ret, ==, 1, "XcPKEncPublic return");
 	if (ret == 1) {
 		assert_hashed_result(output_buffer,
 		                     sizeof(output_buffer),
@@ -130,7 +130,7 @@ TEST_FUNC(XcPKEncPublic)
 	memcpy(input_buffer, "\x45\x6e\x63\x72\x79\x70\x74\x20\x6d\x65", 10);
 	memset(output_buffer, 0, BUFFER_SIZE);
 	ret = XcPKEncPublic(pub_key, input_buffer, output_buffer);
-	GEN_CHECK(ret, 0, "XcPKEncPublic return");
+	GEN_CHECK_OP(ret, ==, 0, "XcPKEncPublic return");
 	memset(input_buffer, 0, BUFFER_SIZE);
 	GEN_CHECK_ARRAY(output_buffer, input_buffer, BUFFER_SIZE, "output_buffer");
 
@@ -142,7 +142,7 @@ TEST_FUNC(XcPKEncPublic)
 	memcpy(input_buffer, "\x45\x6e\x63\x72\x79\x70\x74\x20\x6d\x65", 10);
 	memset(output_buffer, 0, BUFFER_SIZE);
 	ret = XcPKEncPublic(pub_key, input_buffer, output_buffer);
-	GEN_CHECK(ret, 1, "XcPKEncPublic return");
+	GEN_CHECK_OP(ret, ==, 1, "XcPKEncPublic return");
 	if (ret == 1) {
 		assert_hashed_result(output_buffer,
 		                     sizeof(output_buffer),
@@ -157,7 +157,7 @@ TEST_FUNC(XcPKEncPublic)
 	memcpy(input_buffer, "\x45\x6e\x63\x72\x79\x70\x74\x20\x6d\x65", 10);
 	memset(output_buffer, 0, BUFFER_SIZE);
 	ret = XcPKEncPublic(pub_key, input_buffer, output_buffer);
-	GEN_CHECK(ret, 1, "XcPKEncPublic return");
+	GEN_CHECK_OP(ret, ==, 1, "XcPKEncPublic return");
 	if (ret == 1) {
 		assert_hashed_result(output_buffer,
 		                     sizeof(output_buffer),
@@ -185,7 +185,7 @@ TEST_FUNC(XcPKDecPrivate)
 	// to calculate them...
 	memcpy(input_buffer, encrypted_string, sizeof(encrypted_string));
 	ret = XcPKDecPrivate(prv_key, input_buffer, output_buffer);
-	GEN_CHECK(ret, 1, "XcPKDecPrivate return");
+	GEN_CHECK_OP(ret, ==, 1, "XcPKDecPrivate return");
 
 	// Wrong magic string
 	memcpy(prv_key, bogus_data, 4);
@@ -193,7 +193,7 @@ TEST_FUNC(XcPKDecPrivate)
 	memcpy(input_buffer, encrypted_string, sizeof(encrypted_string));
 	memset(output_buffer, 0, BUFFER_SIZE);
 	ret = XcPKDecPrivate(prv_key, input_buffer, output_buffer);
-	GEN_CHECK(ret, 0, "XcPKDecPrivate return");
+	GEN_CHECK_OP(ret, ==, 0, "XcPKDecPrivate return");
 	memset(input_buffer, 0, BUFFER_SIZE);
 	GEN_CHECK_ARRAY(output_buffer, input_buffer, BUFFER_SIZE, "output_buffer");
 	memcpy(prv_key, original_magic_string, 4);
@@ -211,17 +211,17 @@ TEST_FUNC(XcPKGetKeyLen)
 
 	// Public key
 	ret = XcPKGetKeyLen(pub_key);
-	GEN_CHECK(ret, 0x108, "pub_key_len")
+	GEN_CHECK_OP(ret, ==, 0x108, "pub_key_len")
 
 	// Wrong key lenght
 	memcpy(&pub_key[4], bogus_data, 4);
 	ret = XcPKGetKeyLen(pub_key);
-	GEN_CHECK(ret, 0xCCCCCCCC, "pub_key_len (bad)")
+	GEN_CHECK_OP(ret, ==, 0xCCCCCCCC, "pub_key_len (bad)")
 
 	// Private key
 	memcpy(&pub_key[4], original_key_size, 4);
 	ret = XcPKGetKeyLen(prv_key);
-	GEN_CHECK(ret, 0x108, "prv_key_len")
+	GEN_CHECK_OP(ret, ==, 0x108, "prv_key_len")
 
 	TEST_END();
 }
@@ -247,10 +247,10 @@ TEST_FUNC(XcVerifyPKCS1Signature)
 	};
 	
 	ret = XcVerifyPKCS1Signature(signature, XePublicKeyData, digest);
-	GEN_CHECK(ret, 1, "XcVerifyPKCS1Signature return");
+	GEN_CHECK_OP(ret, ==, 1, "XcVerifyPKCS1Signature return");
 	
 	ret = XcVerifyPKCS1Signature(signature, XePublicKeyData, digest_inv);
-	GEN_CHECK(ret, 0, "XcVerifyPKCS1Signature return");
+	GEN_CHECK_OP(ret, ==, 0, "XcVerifyPKCS1Signature return");
 
 	TEST_END();
 }

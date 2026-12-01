@@ -46,7 +46,7 @@ TEST_FUNC(XeImageFileName)
     // Verify no embedded nulls exist within the declared length, which would
     // indicate corruption or a malformed string.
     BOOL no_embedded_null = (memchr(pName->Buffer, '\0', pName->Length) == NULL);
-    GEN_CHECK(no_embedded_null, TRUE, "contain_no_embedded_null");
+    GEN_CHECK_OP(no_embedded_null, ==, TRUE, "contain_no_embedded_null");
     if (TEST_IS_FAILED) {
         TEST_END();
     }
