@@ -105,7 +105,7 @@
                 "  ERROR(line %d): Expected array member %s[%u].%s " #op " 0x%llX, Got = 0x%llX" : \
                 "  ERROR(line %d): Expected array member %s[%u].%s " #op " 0x%X, Got = 0x%X" \
             ), \
-            func_line, var_name, (unsigned)index, member_name, (check_var) \
+            func_line, var_name, (unsigned)index, member_name, (expected_var), (check_var) \
         ); \
         TEST_FAILED(); \
     } \
