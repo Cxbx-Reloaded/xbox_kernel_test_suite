@@ -40,8 +40,11 @@ void print(const char* str, ...)
     }
     /*******************************/
 
-    // Write information to logfile
-    write_to_output_file(buffer, strlen(buffer));
+    // Write information to logfile. File I/O needs PASSIVE_LEVEL: a line
+    // printed while a test has raised IRQL goes to the debugger only.
+    if (KeGetCurrentIrql() == PASSIVE_LEVEL) {
+        write_to_output_file(buffer, strlen(buffer));
+    }
 }
 
 void print_test_header(
