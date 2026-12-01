@@ -39,8 +39,7 @@
             func_line, var_name, (check_var) \
         ); \
     }
-#define GEN_CHECK(check_var, expected_var, var_name) GEN_CHECK_EX(check_var, ==, expected_var, var_name, __LINE__)
-#define GEN_CHECK_OP(check_var, op, expected_var, var_name) GEN_CHECK_EX(check_var, op, expected_var, var_name, __LINE__)
+#define GEN_CHECK(check_var, op, expected_var, var_name) GEN_CHECK_EX(check_var, op, expected_var, var_name, __LINE__)
 
 #define GEN_CHECK_RANGE_EX(check_var, expected_var, length, var_name, func_line) \
     if ((check_var) < (expected_var) || (check_var) > (expected_var) + (length)) { \

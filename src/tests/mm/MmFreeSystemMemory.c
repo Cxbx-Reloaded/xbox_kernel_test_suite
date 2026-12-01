@@ -13,18 +13,18 @@ TEST_FUNC(MmFreeSystemMemory)
 
     // Test #1 - free one page
     PVOID sys_addr = MmAllocateSystemMemory(PAGE_SIZE, PAGE_READONLY);
-    GEN_CHECK_OP(sys_addr, !=, NULL, "SystemMemoryAddress");
+    GEN_CHECK(sys_addr, !=, NULL, "SystemMemoryAddress");
     if (sys_addr) {
         num_of_pages = MmFreeSystemMemory(sys_addr, 0);
-        GEN_CHECK_OP(num_of_pages, ==, 1, "num_of_pages");
+        GEN_CHECK(num_of_pages, ==, 1, "num_of_pages");
     }
 
     // Test #2 - free two pages
     sys_addr = MmAllocateSystemMemory(PAGE_SIZE + 1, PAGE_READONLY);
-    GEN_CHECK_OP(sys_addr, !=, NULL, "SystemMemoryAddress");
+    GEN_CHECK(sys_addr, !=, NULL, "SystemMemoryAddress");
     if (sys_addr) {
         num_of_pages = MmFreeSystemMemory(sys_addr, 0);
-        GEN_CHECK_OP(num_of_pages, ==, 2, "num_of_pages");
+        GEN_CHECK(num_of_pages, ==, 2, "num_of_pages");
     }
 
     TEST_END();

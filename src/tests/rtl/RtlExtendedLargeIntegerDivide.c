@@ -43,7 +43,7 @@ TEST_FUNC(RtlExtendedLargeIntegerDivide)
     // Test remainder = NULL
     LARGE_INTEGER dividend = { .QuadPart = 5 };
     LARGE_INTEGER result = RtlExtendedLargeIntegerDivide(dividend, 2, NULL);
-    GEN_CHECK_OP(result.QuadPart, ==, 2, "result");
+    GEN_CHECK(result.QuadPart, ==, 2, "result");
 
     TEST_END();
 }

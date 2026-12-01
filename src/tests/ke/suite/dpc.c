@@ -67,16 +67,16 @@ TEST_FUNC(KeInitializeDpc)
     KeInitializeDpc(&dpcObject, dpc_callback, &dpc_called);
 
     // Inspect each member variables are correctly setup.
-    GEN_CHECK_OP(dpcObject.Type, ==, 0x13/*DpcObject*/, "dpcObject.Type");
-    GEN_CHECK_OP(dpcObject.Inserted, ==, FALSE, "dpcObject.Inserted");
-    GEN_CHECK_OP(dpcObject.DeferredRoutine, ==, dpc_callback, "dpcObject.DeferredRoutine");
-    GEN_CHECK_OP(dpcObject.DeferredContext, ==, &dpc_called, "dpcObject.DeferredContext");
+    GEN_CHECK(dpcObject.Type, ==, 0x13/*DpcObject*/, "dpcObject.Type");
+    GEN_CHECK(dpcObject.Inserted, ==, FALSE, "dpcObject.Inserted");
+    GEN_CHECK(dpcObject.DeferredRoutine, ==, dpc_callback, "dpcObject.DeferredRoutine");
+    GEN_CHECK(dpcObject.DeferredContext, ==, &dpc_called, "dpcObject.DeferredContext");
     // The rest of below are not set from KeInitializeDpc.
-    GEN_CHECK_OP(dpcObject.DpcListEntry.Blink, ==, (PVOID)0xCCCCCCCC, "dpcObject.DpcListEntry.Blink");
-    GEN_CHECK_OP(dpcObject.DpcListEntry.Flink, ==, (PVOID)0xCCCCCCCC, "dpcObject.DpcListEntry.Flink");
-    GEN_CHECK_OP(dpcObject.Padding, ==, 0xCC, "dpcObject.Padding");
-    GEN_CHECK_OP(dpcObject.SystemArgument1, ==, (PVOID)0xCCCCCCCC, "dpcObject.SystemArgument1");
-    GEN_CHECK_OP(dpcObject.SystemArgument2, ==, (PVOID)0xCCCCCCCC, "dpcObject.SystemArgument2");
+    GEN_CHECK(dpcObject.DpcListEntry.Blink, ==, (PVOID)0xCCCCCCCC, "dpcObject.DpcListEntry.Blink");
+    GEN_CHECK(dpcObject.DpcListEntry.Flink, ==, (PVOID)0xCCCCCCCC, "dpcObject.DpcListEntry.Flink");
+    GEN_CHECK(dpcObject.Padding, ==, 0xCC, "dpcObject.Padding");
+    GEN_CHECK(dpcObject.SystemArgument1, ==, (PVOID)0xCCCCCCCC, "dpcObject.SystemArgument1");
+    GEN_CHECK(dpcObject.SystemArgument2, ==, (PVOID)0xCCCCCCCC, "dpcObject.SystemArgument2");
 
     // clear DPC object for later test request
     memset(&dpcObject, 0, sizeof(KDPC));
@@ -94,12 +94,12 @@ TEST_FUNC(KeInsertQueueDpc)
 
     // Test insertion & executed DPC within KeInsertQueueDpc function
     BOOLEAN inserted = KeInsertQueueDpc(&dpcObject, &dpc_called, (PVOID)0x15);
-    GEN_CHECK_OP(inserted, ==, TRUE, "1:inserted");
-    GEN_CHECK_OP(dpc_called, ==, TRUE, "1:dpc_called");
-    GEN_CHECK_OP(dpcObject.Inserted, ==, FALSE, "1:dpcObject.Inserted");
+    GEN_CHECK(inserted, ==, TRUE, "1:inserted");
+    GEN_CHECK(dpc_called, ==, TRUE, "1:dpc_called");
+    GEN_CHECK(dpcObject.Inserted, ==, FALSE, "1:dpcObject.Inserted");
     // Leftover storage, kernel doesn't reset any member variables except for Inserted variable.
-    GEN_CHECK_OP(dpcObject.SystemArgument1, ==, &dpc_called, "1:dpcObject.SystemArgument1");
-    GEN_CHECK_OP(dpcObject.SystemArgument2, ==, (PVOID)0x15, "1:dpcObject.SystemArgument2");
+    GEN_CHECK(dpcObject.SystemArgument1, ==, &dpc_called, "1:dpcObject.SystemArgument1");
+    GEN_CHECK(dpcObject.SystemArgument2, ==, (PVOID)0x15, "1:dpcObject.SystemArgument2");
 
     // Reset test
     dpc_called = FALSE;
@@ -109,11 +109,11 @@ TEST_FUNC(KeInsertQueueDpc)
     // HACK: Perform fake inserted which will not trigger DPC callback function.
     dpcObject.Inserted = TRUE;
     inserted = KeInsertQueueDpc(&dpcObject, (PVOID)0x20, (PVOID)0x25);
-    GEN_CHECK_OP(inserted, ==, FALSE, "2:inserted");
-    GEN_CHECK_OP(dpc_called, ==, FALSE, "2:dpc_called");
-    GEN_CHECK_OP(dpcObject.Inserted, ==, TRUE, "2:dpcObject.Inserted");
-    GEN_CHECK_OP(dpcObject.SystemArgument1, ==, NULL, "2:dpcObject.SystemArgument1");
-    GEN_CHECK_OP(dpcObject.SystemArgument2, ==, NULL, "2:dpcObject.SystemArgument2");
+    GEN_CHECK(inserted, ==, FALSE, "2:inserted");
+    GEN_CHECK(dpc_called, ==, FALSE, "2:dpc_called");
+    GEN_CHECK(dpcObject.Inserted, ==, TRUE, "2:dpcObject.Inserted");
+    GEN_CHECK(dpcObject.SystemArgument1, ==, NULL, "2:dpcObject.SystemArgument1");
+    GEN_CHECK(dpcObject.SystemArgument2, ==, NULL, "2:dpcObject.SystemArgument2");
 
     // Reset test
     dpc_called = FALSE;
@@ -154,23 +154,23 @@ TEST_FUNC(KeInsertQueueDpc)
     }
 
     // Print all failure of #3 tests outside of unsafe codes
-    GEN_CHECK_OP(test3a.inserted, ==, TRUE, "3a:inserted");
-    GEN_CHECK_OP(test3a.dpc_called, ==, FALSE, "3a:dpc_called (before)");
-    GEN_CHECK_OP(test3a.dpcObject.Inserted, ==, TRUE, "3a:dpcObject.Inserted");
-    GEN_CHECK_OP(test3a.dpcObject.SystemArgument1, ==, &dpc_called, "3a:dpcObject.SystemArgument1");
-    GEN_CHECK_OP(test3a.dpcObject.SystemArgument2, ==, (PVOID)0x35, "3a:dpcObject.SystemArgument2");
+    GEN_CHECK(test3a.inserted, ==, TRUE, "3a:inserted");
+    GEN_CHECK(test3a.dpc_called, ==, FALSE, "3a:dpc_called (before)");
+    GEN_CHECK(test3a.dpcObject.Inserted, ==, TRUE, "3a:dpcObject.Inserted");
+    GEN_CHECK(test3a.dpcObject.SystemArgument1, ==, &dpc_called, "3a:dpcObject.SystemArgument1");
+    GEN_CHECK(test3a.dpcObject.SystemArgument2, ==, (PVOID)0x35, "3a:dpcObject.SystemArgument2");
 
-    GEN_CHECK_OP(test3b.inserted, ==, FALSE, "3b:inserted");
-    GEN_CHECK_OP(test3b.dpc_called, ==, FALSE, "3b:dpc_called (before)");
-    GEN_CHECK_OP(test3b.dpcObject.Inserted, ==, TRUE, "3b:dpcObject.Inserted");
-    GEN_CHECK_OP(test3b.dpcObject.SystemArgument1, ==, &dpc_called, "3b:dpcObject.SystemArgument1");
-    GEN_CHECK_OP(test3b.dpcObject.SystemArgument2, ==, (PVOID)0x35, "3b:dpcObject.SystemArgument2");
+    GEN_CHECK(test3b.inserted, ==, FALSE, "3b:inserted");
+    GEN_CHECK(test3b.dpc_called, ==, FALSE, "3b:dpc_called (before)");
+    GEN_CHECK(test3b.dpcObject.Inserted, ==, TRUE, "3b:dpcObject.Inserted");
+    GEN_CHECK(test3b.dpcObject.SystemArgument1, ==, &dpc_called, "3b:dpcObject.SystemArgument1");
+    GEN_CHECK(test3b.dpcObject.SystemArgument2, ==, (PVOID)0x35, "3b:dpcObject.SystemArgument2");
 
-    GEN_CHECK_OP(test3c_dpc_called, ==, FALSE, "3c:dpc_called (after)");
+    GEN_CHECK(test3c_dpc_called, ==, FALSE, "3c:dpc_called (after)");
 
-    GEN_CHECK_OP(test3d_dpc_called, ==, FALSE, "3d:dpc_called (after)");
+    GEN_CHECK(test3d_dpc_called, ==, FALSE, "3d:dpc_called (after)");
 
-    GEN_CHECK_OP(test3e_dpc_called, ==, TRUE, "3e:dpc_called (after)");
+    GEN_CHECK(test3e_dpc_called, ==, TRUE, "3e:dpc_called (after)");
 
     // Reset test
     dpc_called = FALSE;
@@ -189,8 +189,8 @@ TEST_FUNC(KeIsExecutingDpc)
 
     // Test direct call without additional steps
     dpc_executing = KeIsExecutingDpc();
-    GEN_CHECK_OP(dpc_called, ==, FALSE, "dpc_called");
-    GEN_CHECK_OP(dpc_executing, ==, FALSE, "dpc_executing");
+    GEN_CHECK(dpc_called, ==, FALSE, "dpc_called");
+    GEN_CHECK(dpc_executing, ==, FALSE, "dpc_executing");
 
     // Reset test
     dpc_called = FALSE;
@@ -198,8 +198,8 @@ TEST_FUNC(KeIsExecutingDpc)
 
     // Test insertion & executed DPC callback within KeInsertQueueDpc function
     BOOLEAN inserted = KeInsertQueueDpc(&dpcObject, &dpc_called, &dpc_executing);
-    GEN_CHECK_OP(dpc_called, ==, TRUE, "callback.dpc_called");
-    GEN_CHECK_OP(dpc_executing, !=, FALSE, "callback.dpc_executing");
+    GEN_CHECK(dpc_called, ==, TRUE, "callback.dpc_called");
+    GEN_CHECK(dpc_executing, !=, FALSE, "callback.dpc_executing");
 
     // Reset test
     dpc_called = FALSE;
@@ -208,8 +208,8 @@ TEST_FUNC(KeIsExecutingDpc)
     // Test manual raise to verify if it thinks is running in DPC part 1
     KIRQL oldIrql = KfRaiseIrql(DPC_DISPATCH_LEVEL);
     dpc_executing = KeIsExecutingDpc();
-    GEN_CHECK_OP(dpc_called, ==, FALSE, "dpc_called");
-    GEN_CHECK_OP(dpc_executing, ==, FALSE, "dpc_executing");
+    GEN_CHECK(dpc_called, ==, FALSE, "dpc_called");
+    GEN_CHECK(dpc_executing, ==, FALSE, "dpc_executing");
     KfLowerIrql(oldIrql);
 
     // Reset test
@@ -219,8 +219,8 @@ TEST_FUNC(KeIsExecutingDpc)
     // Test manual raise to verify if it thinks is running in DPC part 2
     oldIrql = KeRaiseIrqlToDpcLevel();
     dpc_executing = KeIsExecutingDpc();
-    GEN_CHECK_OP(dpc_called, ==, FALSE, "dpc_called");
-    GEN_CHECK_OP(dpc_executing, ==, FALSE, "dpc_executing");
+    GEN_CHECK(dpc_called, ==, FALSE, "dpc_called");
+    GEN_CHECK(dpc_executing, ==, FALSE, "dpc_executing");
     KfLowerIrql(oldIrql);
 
     // Reset test
@@ -260,14 +260,14 @@ TEST_FUNC(KeRemoveQueueDpc)
     setDpcRoutineActive(orgDpcRoutineActive);
 
     // Print all failure tests outside of unsafe codes
-    GEN_CHECK_OP(test1.inserted, ==, TRUE, "1:inserted");
-    GEN_CHECK_OP(test1.dpc_called, ==, FALSE, "1:dpc_called");
+    GEN_CHECK(test1.inserted, ==, TRUE, "1:inserted");
+    GEN_CHECK(test1.dpc_called, ==, FALSE, "1:dpc_called");
 
-    GEN_CHECK_OP(test2.removal, ==, TRUE, "2:removal");
-    GEN_CHECK_OP(test2.dpc_called, ==, FALSE, "2:dpc_called");
+    GEN_CHECK(test2.removal, ==, TRUE, "2:removal");
+    GEN_CHECK(test2.dpc_called, ==, FALSE, "2:dpc_called");
 
-    GEN_CHECK_OP(test3.removal, ==, FALSE, "3:removal");
-    GEN_CHECK_OP(test3.dpc_called, ==, FALSE, "3:dpc_called");
+    GEN_CHECK(test3.removal, ==, FALSE, "3:removal");
+    GEN_CHECK(test3.dpc_called, ==, FALSE, "3:dpc_called");
 
     TEST_END();
 }

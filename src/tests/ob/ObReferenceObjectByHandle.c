@@ -47,7 +47,7 @@ TEST_FUNC(ObReferenceObjectByHandle)
             NtClose(reference_object_handle_test[i].handle);
         }
         assert_NTSTATUS(result, reference_object_handle_test[i].expected_result, api_name);
-        GEN_CHECK_OP(object_return, ==, reference_object_handle_test[i].expected_object_return, reference_object_handle_test[i].message);
+        GEN_CHECK(object_return, ==, reference_object_handle_test[i].expected_object_return, reference_object_handle_test[i].message);
     }
 
     TEST_END();

@@ -89,22 +89,22 @@ TEST_FUNC(RtlUpperString)
     /* Empty String Test */
     RtlInitAnsiString(&src_str, "");
     RtlUpperString(&res_str, &src_str);
-    GEN_CHECK_OP(strncmp(res_str.Buffer, "", res_str.Length), ==, 0, "empty");
+    GEN_CHECK(strncmp(res_str.Buffer, "", res_str.Length), ==, 0, "empty");
 
     /* Lowercase String Test */
     RtlInitAnsiString(&src_str, "xbox");
     RtlUpperString(&res_str, &src_str);
-    GEN_CHECK_OP(strncmp(res_str.Buffer, "XBOX", res_str.Length), ==, 0, "compare");
+    GEN_CHECK(strncmp(res_str.Buffer, "XBOX", res_str.Length), ==, 0, "compare");
 
     /* Lowercase Single Character Test */
     RtlInitAnsiString(&src_str, "x");
     RtlUpperString(&res_str, &src_str);
-    GEN_CHECK_OP(strncmp(res_str.Buffer, "X", res_str.Length), ==, 0, "compare");
+    GEN_CHECK(strncmp(res_str.Buffer, "X", res_str.Length), ==, 0, "compare");
 
     /* Uppercase Single Character Test */
     RtlInitAnsiString(&src_str, "X");
     RtlUpperString(&res_str, &src_str);
-    GEN_CHECK_OP(strncmp(res_str.Buffer, "X", res_str.Length), ==, 0, "compare");
+    GEN_CHECK(strncmp(res_str.Buffer, "X", res_str.Length), ==, 0, "compare");
 
     /* 100 Lowercase Characters Test */
     RtlInitAnsiString(&src_str, rnd_letters);
@@ -114,7 +114,7 @@ TEST_FUNC(RtlUpperString)
     /* Uppercase String Test */
     RtlInitAnsiString(&src_str, "XBOX");
     RtlUpperString(&res_str, &src_str);
-    GEN_CHECK_OP(strncmp(res_str.Buffer, "XBOX", res_str.Length), ==, 0, "compare");
+    GEN_CHECK(strncmp(res_str.Buffer, "XBOX", res_str.Length), ==, 0, "compare");
 
     TEST_END();
 }

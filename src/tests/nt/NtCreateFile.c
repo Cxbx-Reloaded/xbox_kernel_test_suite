@@ -31,7 +31,7 @@ TEST_FUNC(NtCreateFile)
                           FILE_OPEN,
                           FILE_SYNCHRONOUS_IO_NONALERT);
 
-    GEN_CHECK_OP(NT_SUCCESS(status), ==, TRUE, "status (boolean)");
+    GEN_CHECK(NT_SUCCESS(status), ==, TRUE, "status (boolean)");
     NtClose(handle);
 
     TEST_END();

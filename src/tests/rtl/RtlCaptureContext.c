@@ -87,7 +87,7 @@ TEST_FUNC(RtlCaptureContext)
     };
 
     for (unsigned i = 0; i < ARRAY_SIZE(context_tests); i++) {
-        GEN_CHECK_OP(*context_tests[i].actual, ==, *context_tests[i].expected, context_tests[i].reg_name);
+        GEN_CHECK(*context_tests[i].actual, ==, *context_tests[i].expected, context_tests[i].reg_name);
     }
 
     TEST_END();

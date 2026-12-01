@@ -12,7 +12,7 @@ TEST_FUNC(AvGetSavedDataAddress)
     PVOID address_old = AvGetSavedDataAddress();
 
     AvSetSavedDataAddress(NULL);
-    GEN_CHECK_OP(AvGetSavedDataAddress(), ==, NULL, "SavedDataAddress");
+    GEN_CHECK(AvGetSavedDataAddress(), ==, NULL, "SavedDataAddress");
 
     AvSetSavedDataAddress(address_old);
 
