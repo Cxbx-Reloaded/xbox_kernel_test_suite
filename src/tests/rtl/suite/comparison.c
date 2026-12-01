@@ -41,7 +41,6 @@ TEST_FUNC(RtlCompareMemoryUlong)
     TEST_BEGIN();
 
     ULONG mem[4];
-    ULONG res;
     mem[0]= 0x0123;
     mem[1]= 0x4567;
     mem[2]= 0x89ab;
@@ -143,8 +142,6 @@ TEST_FUNC(RtlCompareUnicodeString)
 static const char* str1_str = "str1";
 static const char* str2_str = "str2";
 static const char* str3_str = "str3";
-static const char* case_insensitive_str = "insensitive";
-static const char* case_sensitive_str = "sensitive";
 
 TEST_FUNC(RtlEqualString)
 {

@@ -116,9 +116,6 @@ TEST_FUNC(RtlTimeToTimeFields)
 {
     TEST_BEGIN();
 
-    TIME_FIELDS time_fields;
-    LARGE_INTEGER time;
-
     // Test #1 - expected range of acceptable and unacceptable values
     typedef struct _time_fields_test {
         const TIME_FIELDS expected;
