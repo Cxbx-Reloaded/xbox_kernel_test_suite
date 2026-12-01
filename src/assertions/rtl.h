@@ -11,9 +11,9 @@
     expected_OwningThread, \
     line_number \
 ) \
-    GEN_CHECK_EX((crit_section)->LockCount, expected_LockCount, ".LockCount", line_number); \
-    GEN_CHECK_EX((crit_section)->RecursionCount, expected_RecursionCount, ".RecursionCount", line_number); \
-    GEN_CHECK_EX((crit_section)->OwningThread, expected_OwningThread, ".OwningThread", line_number)
+    GEN_CHECK_EX((crit_section)->LockCount, ==, expected_LockCount, ".LockCount", line_number); \
+    GEN_CHECK_EX((crit_section)->RecursionCount, ==, expected_RecursionCount, ".RecursionCount", line_number); \
+    GEN_CHECK_EX((crit_section)->OwningThread, ==, expected_OwningThread, ".OwningThread", line_number)
 #define assert_critical_section_equals( \
     crit_section, \
     expected_LockCount, \

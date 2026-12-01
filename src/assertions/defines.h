@@ -19,12 +19,12 @@
     } \
     return test_passed
 
-#define GEN_CHECK_EX(check_var, expected_var, var_name, func_line) \
-    if ((check_var) != (expected_var)) { \
+#define GEN_CHECK_EX(check_var, op, expected_var, var_name, func_line) \
+    if (!((check_var) op (expected_var))) { \
         print( \
             ((sizeof(check_var) > 4) ? \
-                "  ERROR(line %d): Expected %s = 0x%llX, Got = 0x%llX" : \
-                "  ERROR(line %d): Expected %s = 0x%X, Got = 0x%X" \
+                "  ERROR(line %d): Expected %s " #op " 0x%llX, Got = 0x%llX" : \
+                "  ERROR(line %d): Expected %s " #op " 0x%X, Got = 0x%X" \
             ), \
             func_line, var_name, (expected_var), (check_var) \
         ); \
@@ -33,13 +33,14 @@
     else if (TEST_VERBOSE) { \
         print( \
             ((sizeof(check_var) > 4) ? \
-                "  OK(line %d): %s = 0x%llX" : \
-                "  OK(line %d): %s = 0x%X" \
+                "  OK(line %d): %s " #op " 0x%llX" : \
+                "  OK(line %d): %s " #op " 0x%X" \
             ), \
             func_line, var_name, (check_var) \
         ); \
     }
-#define GEN_CHECK(check_var, expected_var, var_name) GEN_CHECK_EX(check_var, expected_var, var_name, __LINE__)
+#define GEN_CHECK(check_var, expected_var, var_name) GEN_CHECK_EX(check_var, ==, expected_var, var_name, __LINE__)
+#define GEN_CHECK_OP(check_var, op, expected_var, var_name) GEN_CHECK_EX(check_var, op, expected_var, var_name, __LINE__)
 
 #define GEN_CHECK_RANGE_EX(check_var, expected_var, length, var_name, func_line) \
     if ((check_var) < (expected_var) || (check_var) > (expected_var) + (length)) { \
