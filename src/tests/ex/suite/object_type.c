@@ -66,6 +66,7 @@ TEST_FUNC(ExTimerObjectType)
     // --------
     HANDLE timer_handle;
     NTSTATUS status = NtCreateTimer(&timer_handle, &obj_attr, NotificationTimer);
+    GEN_CHECK(NT_SUCCESS(status), TRUE, "NtCreateTimer");
     GEN_CHECK(timer_handle != INVALID_HANDLE_VALUE, TRUE, "timer_handle");
     if (timer_handle != INVALID_HANDLE_VALUE) {
         test_passed &= assert_object_header_type(&ExTimerObjectType, timer_handle);
