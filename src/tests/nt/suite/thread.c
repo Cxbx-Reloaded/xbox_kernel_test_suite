@@ -8,8 +8,6 @@
 #include "util/exception.h"
 #include "assertions/defines.h"
 
-#include "util/nxdk_patch.h" // TODO: Remove this line once STATUS_SUSPEND_COUNT_EXCEEDED is upstream.
-
 typedef struct {
     BOOL terminate;
     ULONG counter;
@@ -155,9 +153,46 @@ static BOOL NtResumeSuspendThreadInline(const char* test_name, BOOL suspend, thr
     ASSERT_FOOTER(test_name);
 }
 
+// Static, not on the stack: if a kernel never delivers the APC, a later alertable wait must not
+// write into a dead stack frame.
+static volatile ULONG NtQueueApcThread_calls;
+static PVOID NtQueueApcThread_args[3];
+
+static VOID NTAPI NtQueueApcThread_routine(PVOID Arg1, PVOID Arg2, PVOID Arg3)
+{
+    NtQueueApcThread_args[0] = Arg1;
+    NtQueueApcThread_args[1] = Arg2;
+    NtQueueApcThread_args[2] = Arg3;
+    NtQueueApcThread_calls++;
+}
+
 TEST_FUNC(NtQueueApcThread)
 {
-    /* FIXME: This is a stub! implement this function! */
+    TEST_BEGIN();
+
+    // NtQueueApcThread queues a user-mode APC; it runs when the thread does a user-mode
+    // alertable wait, which then returns STATUS_USER_APC (nxdk's SleepEx relies on this).
+    NtQueueApcThread_calls = 0;
+    NTSTATUS status = NtQueueApcThread((HANDLE)-2 /* NtCurrentThread */, NtQueueApcThread_routine,
+                                       (PVOID)0x1111, (PVOID)0x2222, (PVOID)0x3333);
+    GEN_CHECK(status, STATUS_SUCCESS, "queue to current thread");
+    GEN_CHECK(NtQueueApcThread_calls, 0, "not run before alertable wait");
+
+    if (NT_SUCCESS(status)) {
+        LARGE_INTEGER delay;
+        delay.QuadPart = -10000LL * 100; // 100 ms
+        status = KeDelayExecutionThread(UserMode, TRUE, &delay);
+        GEN_CHECK(status, STATUS_USER_APC, "alertable wait returns STATUS_USER_APC");
+        GEN_CHECK(NtQueueApcThread_calls, 1, "APC ran once");
+        GEN_CHECK(NtQueueApcThread_args[0], (PVOID)0x1111, "arg1");
+        GEN_CHECK(NtQueueApcThread_args[1], (PVOID)0x2222, "arg2");
+        GEN_CHECK(NtQueueApcThread_args[2], (PVOID)0x3333, "arg3");
+    }
+
+    status = NtQueueApcThread((HANDLE)0xDEADBEEF, NtQueueApcThread_routine, NULL, NULL, NULL);
+    GEN_CHECK(status, STATUS_INVALID_HANDLE, "invalid handle");
+
+    TEST_END();
 }
 
 TEST_FUNC(NtResumeThread)
