@@ -185,7 +185,6 @@ TEST_FUNC(KeIsExecutingDpc)
 
     // Initialize test
     KeInitializeDpc(&dpcObject, dpc_callback, NULL);
-    KDPC restore_dpc_object = dpcObject;
 
     // Test direct call without additional steps
     dpc_executing = KeIsExecutingDpc();
@@ -197,7 +196,7 @@ TEST_FUNC(KeIsExecutingDpc)
     dpc_executing = FALSE;
 
     // Test insertion & executed DPC callback within KeInsertQueueDpc function
-    BOOLEAN inserted = KeInsertQueueDpc(&dpcObject, &dpc_called, &dpc_executing);
+    KeInsertQueueDpc(&dpcObject, &dpc_called, &dpc_executing);
     GEN_CHECK(dpc_called, TRUE, "callback.dpc_called");
     GEN_CHECK((dpc_executing != FALSE), TRUE, "callback.dpc_executing");
 
