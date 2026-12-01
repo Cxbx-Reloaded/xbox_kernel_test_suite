@@ -268,7 +268,6 @@ TEST_FUNC(XeUnloadSection)
     // TODO: NOTE: We could make a mock section here if needed
 
     // Test #2: Perform progressive loop execution verification
-    char formatted_str[128];
     ULONG section_tests1[] = {
         // Single unload test
         1,
