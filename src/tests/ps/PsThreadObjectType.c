@@ -19,18 +19,14 @@ TEST_FUNC(PsThreadObjectType)
 
     test_passed &= assert_object_type(&PsThreadObjectType, 'erhT', FALSE, FALSE, FALSE, TEST_GET_API_NAME);
     HANDLE thread_handle = CreateThread(NULL, 0, dummy_thread, NULL, 0, NULL);
-    GEN_CHECK(thread_handle != INVALID_HANDLE_VALUE, TRUE, "thread_handle");
-    if (thread_handle != INVALID_HANDLE_VALUE) {
+    // CreateThread returns NULL (not INVALID_HANDLE_VALUE) on failure.
+    GEN_CHECK(thread_handle != NULL, TRUE, "thread_handle");
+    if (thread_handle != NULL) {
         test_passed &= assert_object_header_type(&PsThreadObjectType, thread_handle);
-        do {
-            DWORD ExitCode = 0;
-            GetExitCodeThread(thread_handle, &ExitCode);
-            if (ExitCode != STILL_ACTIVE) {
-                break;
-            }
-            Sleep(10);
-        }
-        while(1);
+        // Bounded wait, so a thread that never exits fails the check instead of
+        // hanging the whole run.
+        DWORD wait = WaitForSingleObject(thread_handle, 5000);
+        GEN_CHECK(wait, WAIT_OBJECT_0, "thread exited");
         BOOL close = CloseHandle(thread_handle);
         GEN_CHECK(close, TRUE, "close handle");
     }
