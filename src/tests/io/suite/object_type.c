@@ -14,7 +14,7 @@ TEST_FUNC(IoCompletionObjectType)
     test_passed &= assert_object_type(&IoCompletionObjectType, 'pmoC', FALSE, TRUE, FALSE, TEST_GET_API_NAME);
     HANDLE completion_handle;
     NTSTATUS status = NtCreateIoCompletion(&completion_handle, STANDARD_RIGHTS_REQUIRED | SYNCHRONIZE | 0x3, NULL, 0);
-    GEN_CHECK(completion_handle != INVALID_HANDLE_VALUE, TRUE, "completion_handle");
+    GEN_CHECK_OP(completion_handle, !=, INVALID_HANDLE_VALUE, "completion_handle");
     if (completion_handle != INVALID_HANDLE_VALUE) {
         test_passed &= assert_object_header_type(&IoCompletionObjectType, completion_handle);
         PVOID key_context = NULL, apc_context = NULL;
@@ -45,7 +45,7 @@ TEST_FUNC(IoDeviceObjectType)
         HANDLE device_handle;
         status = ObOpenObjectByName(&obj_attr, NULL, NULL, &device_handle);
         GEN_CHECK(status, STATUS_SUCCESS, "status return");
-        GEN_CHECK(device_handle != INVALID_HANDLE_VALUE, TRUE, "device_handle");
+        GEN_CHECK_OP(device_handle, !=, INVALID_HANDLE_VALUE, "device_handle");
         if (device_handle != INVALID_HANDLE_VALUE) {
             test_passed &= assert_object_header_type(&IoDeviceObjectType, device_handle);
             BOOL close = CloseHandle(device_handle);
@@ -69,7 +69,7 @@ TEST_FUNC(IoFileObjectType)
                                      CREATE_ALWAYS,
                                      FILE_ATTRIBUTE_NORMAL,
                                      NULL);
-    GEN_CHECK(file_handle != INVALID_HANDLE_VALUE, TRUE, "file_handle");
+    GEN_CHECK_OP(file_handle, !=, INVALID_HANDLE_VALUE, "file_handle");
     if (file_handle != INVALID_HANDLE_VALUE) {
         test_passed &= assert_object_header_type(&IoFileObjectType, file_handle);
         BOOL close = CloseHandle(file_handle);

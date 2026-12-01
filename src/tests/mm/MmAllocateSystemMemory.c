@@ -22,7 +22,7 @@ TEST_FUNC(MmAllocateSystemMemory)
 
     // Test #1 - RW and no cache
     PVOID sys_addr = MmAllocateSystemMemory(100, PAGE_READWRITE | PAGE_NOCACHE);
-    GEN_CHECK(sys_addr != NULL, TRUE, "SystemMemoryAddress");
+    GEN_CHECK_OP(sys_addr, !=, NULL, "SystemMemoryAddress");
     if (sys_addr) {
         is_system_address = IS_SYSTEM_ADDRESS(sys_addr);
         GEN_CHECK(is_system_address, TRUE, "is_system_address");
@@ -36,17 +36,17 @@ TEST_FUNC(MmAllocateSystemMemory)
 
     // Test #2 - expected failure to allocate memory
     sys_addr = MmAllocateSystemMemory(1, PAGE_READWRITE | PAGE_READONLY);
-    GEN_CHECK(sys_addr != NULL, FALSE, "SystemMemoryAddress");
+    GEN_CHECK_OP(sys_addr, ==, NULL, "SystemMemoryAddress");
     if (sys_addr) {
         MmFreeSystemMemory(sys_addr, 0);
     }
     sys_addr = MmAllocateSystemMemory(1, PAGE_READWRITE | PAGE_EXECUTE);
-    GEN_CHECK(sys_addr != NULL, FALSE, "SystemMemoryAddress");
+    GEN_CHECK_OP(sys_addr, ==, NULL, "SystemMemoryAddress");
     if (sys_addr) {
         MmFreeSystemMemory(sys_addr, 0);
     }
     sys_addr = MmAllocateSystemMemory(1, PAGE_READWRITE | PAGE_NOCACHE | PAGE_WRITECOMBINE);
-    GEN_CHECK(sys_addr != NULL, FALSE, "SystemMemoryAddress");
+    GEN_CHECK_OP(sys_addr, ==, NULL, "SystemMemoryAddress");
     if (sys_addr) {
         MmFreeSystemMemory(sys_addr, 0);
     }

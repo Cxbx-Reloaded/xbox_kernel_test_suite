@@ -199,7 +199,7 @@ TEST_FUNC(KeIsExecutingDpc)
     // Test insertion & executed DPC callback within KeInsertQueueDpc function
     BOOLEAN inserted = KeInsertQueueDpc(&dpcObject, &dpc_called, &dpc_executing);
     GEN_CHECK(dpc_called, TRUE, "callback.dpc_called");
-    GEN_CHECK((dpc_executing != FALSE), TRUE, "callback.dpc_executing");
+    GEN_CHECK_OP(dpc_executing, !=, FALSE, "callback.dpc_executing");
 
     // Reset test
     dpc_called = FALSE;

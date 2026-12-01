@@ -48,12 +48,12 @@ static BOOL preCheckList(PXBE_SECTION_HEADER* test_section) {
 
     // Find the blank and test sections to verify they were compiled correctly
     PXBE_SECTION_HEADER blank_section = nxXbeGetSectionByName(SECTION_NAME_BLANK);
-    GEN_CHECK((blank_section != NULL), TRUE, "section_blank_exist");
+    GEN_CHECK_OP(blank_section, !=, NULL, "section_blank_exist");
     if (TEST_IS_FAILED) {
         return TEST_GET_VAR;
     }
     *test_section = nxXbeGetSectionByName(SECTION_NAME_TEST);
-    GEN_CHECK((*test_section != NULL), TRUE, "section_test_exist");
+    GEN_CHECK_OP(*test_section, !=, NULL, "section_test_exist");
     if (TEST_IS_FAILED) {
         return TEST_GET_VAR;
     }
@@ -69,9 +69,9 @@ static BOOL preCheckList(PXBE_SECTION_HEADER* test_section) {
     }
     GEN_CHECK((!section_is_loaded), TRUE, "section_is_not_loaded");
     // Pre-check required to ensure section loading and unloading work properly
-    GEN_CHECK((*test_section)->SectionReferenceCount, 0, "section_ref_count");
-    GEN_CHECK((*(*test_section)->HeadReferenceCount), 0, "head_ref_count");
-    GEN_CHECK((*(*test_section)->TailReferenceCount), 0, "tail_ref_count");
+    GEN_CHECK_OP((*test_section)->SectionReferenceCount, ==, 0, "section_ref_count");
+    GEN_CHECK_OP((*(*test_section)->HeadReferenceCount), ==, 0, "head_ref_count");
+    GEN_CHECK_OP((*(*test_section)->TailReferenceCount), ==, 0, "tail_ref_count");
 
     return TEST_GET_VAR;
 }
@@ -128,9 +128,9 @@ TEST_FUNC(XeLoadSection)
     }
 
     // Test #3: Verify that all reference counters incremented successfully
-    GEN_CHECK(test_section->SectionReferenceCount, 1, "section_ref_count");
-    GEN_CHECK((*test_section->HeadReferenceCount), page_step, "head_ref_count");
-    GEN_CHECK((*test_section->TailReferenceCount), page_step, "tail_ref_count");
+    GEN_CHECK_OP(test_section->SectionReferenceCount, ==, 1, "section_ref_count");
+    GEN_CHECK_OP((*test_section->HeadReferenceCount), ==, page_step, "head_ref_count");
+    GEN_CHECK_OP((*test_section->TailReferenceCount), ==, page_step, "tail_ref_count");
     // Ensure that the section data is now mapped and visible in memory
     section_is_loaded = MmIsAddressValid((PVOID)load_section_string);
     GEN_CHECK(section_is_loaded, TRUE, "section_is_loaded");
@@ -222,7 +222,7 @@ TEST_FUNC(XeLoadSection)
     test_section->SectionReferenceCount = LONG_MAX - 1;
     status = XeLoadSection(test_section);
     assert_NTSTATUS(status, STATUS_SUCCESS, TEST_GET_API_NAME);
-    GEN_CHECK(test_section->SectionReferenceCount, LONG_MAX, "section_ref_count");
+    GEN_CHECK_OP(test_section->SectionReferenceCount, ==, LONG_MAX, "section_ref_count");
     section_is_loaded = MmIsAddressValid((PVOID)load_section_string);
     GEN_CHECK(section_is_loaded, TRUE, "section_is_loaded");
     test_section->SectionReferenceCount = 1;
@@ -258,9 +258,9 @@ TEST_FUNC(XeUnloadSection)
     if (TEST_IS_FAILED) {
         TEST_END();
     }
-    GEN_CHECK(test_section->SectionReferenceCount, 0, "section_ref_count");
-    GEN_CHECK((*test_section->HeadReferenceCount), 0, "head_ref_count");
-    GEN_CHECK((*test_section->TailReferenceCount), 0, "tail_ref_count");
+    GEN_CHECK_OP(test_section->SectionReferenceCount, ==, 0, "section_ref_count");
+    GEN_CHECK_OP((*test_section->HeadReferenceCount), ==, 0, "head_ref_count");
+    GEN_CHECK_OP((*test_section->TailReferenceCount), ==, 0, "tail_ref_count");
     if (TEST_IS_FAILED) {
         TEST_END();
     }
@@ -350,9 +350,9 @@ TEST_FUNC(XeUnloadSection)
     // Test #4: Make sure the section data is properly unloaded after Test #3 execution
     status = XeUnloadSection(test_section);
     assert_NTSTATUS(status, STATUS_SUCCESS, TEST_GET_API_NAME);
-    GEN_CHECK(test_section->SectionReferenceCount, 0, "section_ref_count");
-    GEN_CHECK((*test_section->HeadReferenceCount), 0, "head_ref_count");
-    GEN_CHECK((*test_section->TailReferenceCount), 0, "tail_ref_count");
+    GEN_CHECK_OP(test_section->SectionReferenceCount, ==, 0, "section_ref_count");
+    GEN_CHECK_OP((*test_section->HeadReferenceCount), ==, 0, "head_ref_count");
+    GEN_CHECK_OP((*test_section->TailReferenceCount), ==, 0, "tail_ref_count");
     section_is_loaded = MmIsAddressValid((PVOID)load_section_string);
     GEN_CHECK(!section_is_loaded, TRUE, "section_is_not_loaded");
     if (TEST_IS_FAILED) {
@@ -364,7 +364,7 @@ TEST_FUNC(XeUnloadSection)
     test_section->SectionReferenceCount = LONG_MAX;
     status = XeUnloadSection(test_section);
     assert_NTSTATUS(status, STATUS_SUCCESS, TEST_GET_API_NAME);
-    GEN_CHECK(test_section->SectionReferenceCount, LONG_MAX - 1, "section_ref_count");
+    GEN_CHECK_OP(test_section->SectionReferenceCount, ==, LONG_MAX - 1, "section_ref_count");
     section_is_loaded = MmIsAddressValid((PVOID)load_section_string);
     GEN_CHECK(section_is_loaded, TRUE, "section_is_loaded");
 
@@ -372,7 +372,7 @@ TEST_FUNC(XeUnloadSection)
     test_section->SectionReferenceCount = 1;
     status = XeUnloadSection(test_section);
     assert_NTSTATUS(status, STATUS_SUCCESS, TEST_GET_API_NAME);
-    GEN_CHECK(test_section->SectionReferenceCount, 0, "section_ref_count");
+    GEN_CHECK_OP(test_section->SectionReferenceCount, ==, 0, "section_ref_count");
     section_is_loaded = MmIsAddressValid((PVOID)load_section_string);
     GEN_CHECK(!section_is_loaded, TRUE, "section_is_not_loaded");
 
