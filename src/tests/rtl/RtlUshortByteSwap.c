@@ -25,7 +25,7 @@ TEST_FUNC(RtlUshortByteSwap)
     for (unsigned i = 0; i < byte_swap_tests_size; i++) {
         byte_swap_tests[i].return_result = RtlUshortByteSwap(byte_swap_tests[i].input);
     }
-    GEN_CHECK_ARRAY_MEMBER(byte_swap_tests, return_result, expected_result, byte_swap_tests_size, "byte_swap_tests");
+    GEN_CHECK_ARRAY_MEMBER(byte_swap_tests, return_result, ==, expected_result, byte_swap_tests_size, "byte_swap_tests");
 
     TEST_END();
 }

@@ -176,7 +176,7 @@ TEST_FUNC(RtlEqualString)
     for (unsigned i = 0; i < str_tests_size; i++) {
         str_tests[i].return_result = RtlEqualString(&str1, str_tests[i].str_compare, str_tests[i].case_insensitive);
     }
-    GEN_CHECK_ARRAY_MEMBER(str_tests, return_result, expected_result, str_tests_size, "str_tests");
+    GEN_CHECK_ARRAY_MEMBER(str_tests, return_result, ==, expected_result, str_tests_size, "str_tests");
 
     TEST_END();
 }
@@ -214,7 +214,7 @@ TEST_FUNC(RtlEqualUnicodeString)
     for (unsigned i = 0; i < str_tests_size; i++) {
         str_tests[i].return_result = RtlEqualUnicodeString(&str1, str_tests[i].str_compare, str_tests[i].case_insensitive);
     }
-    GEN_CHECK_ARRAY_MEMBER(str_tests, return_result, expected_result, str_tests_size, "str_tests");
+    GEN_CHECK_ARRAY_MEMBER(str_tests, return_result, ==, expected_result, str_tests_size, "str_tests");
 
     TEST_END();
 }

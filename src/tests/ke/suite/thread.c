@@ -139,9 +139,9 @@ static BOOL KeResumeSuspendThreadInline(const char* test_name, BOOL suspend, thr
         }
     }
 
-    GEN_CHECK_ARRAY_MEMBER(thread_tests, return_threadCounter, expected_threadCounter, total, "thread_tests");
-    GEN_CHECK_ARRAY_MEMBER(thread_tests, expected_statusWait, return_statusWait, total, "thread_tests");
-    GEN_CHECK_ARRAY_MEMBER(thread_tests, expected_suspendCount, return_suspendCount, total, "thread_tests");
+    GEN_CHECK_ARRAY_MEMBER(thread_tests, return_threadCounter, ==, expected_threadCounter, total, "thread_tests");
+    GEN_CHECK_ARRAY_MEMBER(thread_tests, expected_statusWait, ==, return_statusWait, total, "thread_tests");
+    GEN_CHECK_ARRAY_MEMBER(thread_tests, expected_suspendCount, ==, return_suspendCount, total, "thread_tests");
 
     if (suspend) {
         // Test for maximum suspended count limit

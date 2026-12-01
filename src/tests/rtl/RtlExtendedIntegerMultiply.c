@@ -27,7 +27,7 @@ TEST_FUNC(RtlExtendedIntegerMultiply)
     for (unsigned i = 0; i < ARRAY_SIZE(int_multiply_tests); i++) {
         int_multiply_tests[i].return_result = RtlExtendedIntegerMultiply(int_multiply_tests[i].multiplicand, int_multiply_tests[i].multiplier);
     }
-    GEN_CHECK_ARRAY_MEMBER(int_multiply_tests, return_result.QuadPart, expected_result, int_multiply_tests_size, "int_multiply_tests");
+    GEN_CHECK_ARRAY_MEMBER(int_multiply_tests, return_result.QuadPart, ==, expected_result, int_multiply_tests_size, "int_multiply_tests");
 
     TEST_END();
 }

@@ -37,8 +37,8 @@ TEST_FUNC(RtlExtendedLargeIntegerDivide)
     for (unsigned i = 0; i < int_divide_tests_size; i++) {
         int_divide_tests[i].return_result = RtlExtendedLargeIntegerDivide(int_divide_tests[i].dividend, int_divide_tests[i].divisor, &int_divide_tests[i].return_remainder);
     }
-    GEN_CHECK_ARRAY_MEMBER(int_divide_tests, return_result.QuadPart, expected_result, int_divide_tests_size, "int_divide_tests");
-    GEN_CHECK_ARRAY_MEMBER(int_divide_tests, return_remainder, expected_remainder, int_divide_tests_size, "int_divide_tests");
+    GEN_CHECK_ARRAY_MEMBER(int_divide_tests, return_result.QuadPart, ==, expected_result, int_divide_tests_size, "int_divide_tests");
+    GEN_CHECK_ARRAY_MEMBER(int_divide_tests, return_remainder, ==, expected_remainder, int_divide_tests_size, "int_divide_tests");
 
     // Test remainder = NULL
     LARGE_INTEGER dividend = { .QuadPart = 5 };

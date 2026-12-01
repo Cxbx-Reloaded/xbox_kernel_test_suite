@@ -19,11 +19,11 @@ TEST_FUNC(XcCryptService)
 
 	ret = XcCryptService(0xFFFFFFFF, test_buffer);
 	GEN_CHECK(ret, ==, 0, "XcCryptService return");
-	GEN_CHECK_ARRAY(test_buffer, "\x00\x00\x00\x00\x00\x00\x00\x00", 8, "test_buffer"); // TODO: Do we need this?
+	GEN_CHECK_ARRAY(test_buffer, ==, "\x00\x00\x00\x00\x00\x00\x00\x00", 8, "test_buffer"); // TODO: Do we need this?
 
 	ret = XcCryptService(0, test_buffer);
 	GEN_CHECK(ret, ==, 0, "XcCryptService return");
-	GEN_CHECK_ARRAY(test_buffer, "\x00\x00\x00\x00\x00\x00\x00\x00", 8, "test_buffer"); // TODO: Do we need this?
+	GEN_CHECK_ARRAY(test_buffer, ==, "\x00\x00\x00\x00\x00\x00\x00\x00", 8, "test_buffer"); // TODO: Do we need this?
 
 	TEST_END();
 }

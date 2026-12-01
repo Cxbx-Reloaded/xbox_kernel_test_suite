@@ -27,7 +27,7 @@ TEST_FUNC(RtlDowncaseUnicodeChar)
     for (unsigned i = 0; i < results_size; i++) {
         downcase_tests[i].return_result = RtlDowncaseUnicodeChar(downcase_tests[i].input);
     }
-    GEN_CHECK_ARRAY_MEMBER(downcase_tests, return_result, expected_output, results_size, "downcase_tests");
+    GEN_CHECK_ARRAY_MEMBER(downcase_tests, return_result, ==, expected_output, results_size, "downcase_tests");
 
     TEST_END();
 }
@@ -66,7 +66,7 @@ TEST_FUNC(RtlLowerChar)
     for (unsigned i = 0; i < expected_length; i++) {
         results[i] = RtlLowerChar((CHAR)i);
     }
-    GEN_CHECK_ARRAY(results, expected_outputs, expected_length, "results");
+    GEN_CHECK_ARRAY(results, ==, expected_outputs, expected_length, "results");
 
     TEST_END();
 }

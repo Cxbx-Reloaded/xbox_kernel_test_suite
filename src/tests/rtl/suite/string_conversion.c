@@ -103,15 +103,15 @@ TEST_FUNC(RtlCharToInteger)
         char_to_int_tests[i].neg_format_ret = RtlCharToInteger(buffer, 0, &char_to_int_tests[i].neg_format_value);
     }
     // Verify base input's output
-    GEN_CHECK_ARRAY_MEMBER(char_to_int_tests, base_value, expected_value, char_to_int_tests_size, "char_to_int_tests");
-    GEN_CHECK_ARRAY_MEMBER(char_to_int_tests, base_ret, expected_return, char_to_int_tests_size, "char_to_int_tests");
-    GEN_CHECK_ARRAY_MEMBER(char_to_int_tests, neg_base_value, neg_expected_value, char_to_int_tests_size, "char_to_int_tests");
-    GEN_CHECK_ARRAY_MEMBER(char_to_int_tests, neg_base_ret, expected_return, char_to_int_tests_size, "char_to_int_tests");
+    GEN_CHECK_ARRAY_MEMBER(char_to_int_tests, base_value, ==, expected_value, char_to_int_tests_size, "char_to_int_tests");
+    GEN_CHECK_ARRAY_MEMBER(char_to_int_tests, base_ret, ==, expected_return, char_to_int_tests_size, "char_to_int_tests");
+    GEN_CHECK_ARRAY_MEMBER(char_to_int_tests, neg_base_value, ==, neg_expected_value, char_to_int_tests_size, "char_to_int_tests");
+    GEN_CHECK_ARRAY_MEMBER(char_to_int_tests, neg_base_ret, ==, expected_return, char_to_int_tests_size, "char_to_int_tests");
     // Verify format input's output
-    GEN_CHECK_ARRAY_MEMBER(char_to_int_tests, format_value, expected_value, char_to_int_tests_size, "char_to_int_tests");
-    GEN_CHECK_ARRAY_MEMBER(char_to_int_tests, format_ret, expected_return, char_to_int_tests_size, "char_to_int_tests");
-    GEN_CHECK_ARRAY_MEMBER(char_to_int_tests, neg_format_value, neg_expected_value, char_to_int_tests_size, "char_to_int_tests");
-    GEN_CHECK_ARRAY_MEMBER(char_to_int_tests, neg_format_ret, expected_return, char_to_int_tests_size, "char_to_int_tests");
+    GEN_CHECK_ARRAY_MEMBER(char_to_int_tests, format_value, ==, expected_value, char_to_int_tests_size, "char_to_int_tests");
+    GEN_CHECK_ARRAY_MEMBER(char_to_int_tests, format_ret, ==, expected_return, char_to_int_tests_size, "char_to_int_tests");
+    GEN_CHECK_ARRAY_MEMBER(char_to_int_tests, neg_format_value, ==, neg_expected_value, char_to_int_tests_size, "char_to_int_tests");
+    GEN_CHECK_ARRAY_MEMBER(char_to_int_tests, neg_format_ret, ==, expected_return, char_to_int_tests_size, "char_to_int_tests");
 
     TEST_END();
 }

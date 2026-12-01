@@ -53,7 +53,7 @@ TEST_FUNC(XeImageFileName)
 
     // Test #6: The path should start with "\Device\"
     const CHAR expected_device_prefix[8] = "\\Device\\";
-    GEN_CHECK_ARRAY(pName->Buffer, expected_device_prefix, ARRAY_SIZE(expected_device_prefix), "starts_with_device_prefix");
+    GEN_CHECK_ARRAY(pName->Buffer, ==, expected_device_prefix, ARRAY_SIZE(expected_device_prefix), "starts_with_device_prefix");
     if (TEST_IS_FAILED) {
         TEST_END();
     }

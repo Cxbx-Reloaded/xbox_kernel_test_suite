@@ -53,7 +53,7 @@ TEST_FUNC(RtlUpperChar)
     for (unsigned i = 0; i < expected_length; i++) {
         results[i] = RtlUpperChar((CHAR)i);
     }
-    GEN_CHECK_ARRAY(results, expected_outputs, expected_length, "results");
+    GEN_CHECK_ARRAY(results, ==, expected_outputs, expected_length, "results");
 
     TEST_END();
 }
@@ -109,7 +109,7 @@ TEST_FUNC(RtlUpperString)
     /* 100 Lowercase Characters Test */
     RtlInitAnsiString(&src_str, rnd_letters);
     RtlUpperString(&res_str, &src_str);
-    GEN_CHECK_ARRAY(res_str.Buffer, rnd_letters_upper, ARRAY_SIZE(rnd_letters_upper) - 1, "compare");
+    GEN_CHECK_ARRAY(res_str.Buffer, ==, rnd_letters_upper, ARRAY_SIZE(rnd_letters_upper) - 1, "compare");
 
     /* Uppercase String Test */
     RtlInitAnsiString(&src_str, "XBOX");

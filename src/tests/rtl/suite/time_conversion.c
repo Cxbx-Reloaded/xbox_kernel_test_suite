@@ -106,8 +106,8 @@ TEST_FUNC(RtlTimeFieldsToTime)
         // NOTE: PTIME_FIELDS cast is used to bypass warning from compiler
         time_tests[i].result_actual = RtlTimeFieldsToTime((PTIME_FIELDS)&time_tests[i].time_fields, &time_tests[i].time_actual);
     }
-    GEN_CHECK_ARRAY_MEMBER(time_tests, time_actual.QuadPart, time_expected.QuadPart, time_tests_size, "time_tests");
-    GEN_CHECK_ARRAY_MEMBER(time_tests, result_actual, result_expected, time_tests_size, "time_tests");
+    GEN_CHECK_ARRAY_MEMBER(time_tests, time_actual.QuadPart, ==, time_expected.QuadPart, time_tests_size, "time_tests");
+    GEN_CHECK_ARRAY_MEMBER(time_tests, result_actual, ==, result_expected, time_tests_size, "time_tests");
 
     TEST_END();
 }
@@ -150,13 +150,13 @@ TEST_FUNC(RtlTimeToTimeFields)
         // NOTE: PLARGE_INTEGER cast is used to bypass warning from compiler
         RtlTimeToTimeFields((PLARGE_INTEGER)&time_fields_tests[i].time, &time_fields_tests[i].actual);
     }
-    GEN_CHECK_ARRAY_MEMBER(time_fields_tests, actual.Year, expected.Year, time_fields_tests_size, "time_fields_tests");
-    GEN_CHECK_ARRAY_MEMBER(time_fields_tests, actual.Month, expected.Month, time_fields_tests_size, "time_fields_tests");
-    GEN_CHECK_ARRAY_MEMBER(time_fields_tests, actual.Day, expected.Day, time_fields_tests_size, "time_fields_tests");
-    GEN_CHECK_ARRAY_MEMBER(time_fields_tests, actual.Hour, expected.Hour, time_fields_tests_size, "time_fields_tests");
-    GEN_CHECK_ARRAY_MEMBER(time_fields_tests, actual.Minute, expected.Minute, time_fields_tests_size, "time_fields_tests");
-    GEN_CHECK_ARRAY_MEMBER(time_fields_tests, actual.Second, expected.Second, time_fields_tests_size, "time_fields_tests");
-    GEN_CHECK_ARRAY_MEMBER(time_fields_tests, actual.Milliseconds, expected.Milliseconds, time_fields_tests_size, "time_fields_tests");
+    GEN_CHECK_ARRAY_MEMBER(time_fields_tests, actual.Year, ==, expected.Year, time_fields_tests_size, "time_fields_tests");
+    GEN_CHECK_ARRAY_MEMBER(time_fields_tests, actual.Month, ==, expected.Month, time_fields_tests_size, "time_fields_tests");
+    GEN_CHECK_ARRAY_MEMBER(time_fields_tests, actual.Day, ==, expected.Day, time_fields_tests_size, "time_fields_tests");
+    GEN_CHECK_ARRAY_MEMBER(time_fields_tests, actual.Hour, ==, expected.Hour, time_fields_tests_size, "time_fields_tests");
+    GEN_CHECK_ARRAY_MEMBER(time_fields_tests, actual.Minute, ==, expected.Minute, time_fields_tests_size, "time_fields_tests");
+    GEN_CHECK_ARRAY_MEMBER(time_fields_tests, actual.Second, ==, expected.Second, time_fields_tests_size, "time_fields_tests");
+    GEN_CHECK_ARRAY_MEMBER(time_fields_tests, actual.Milliseconds, ==, expected.Milliseconds, time_fields_tests_size, "time_fields_tests");
 
     TEST_END();
 }

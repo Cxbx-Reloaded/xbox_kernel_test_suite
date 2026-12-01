@@ -132,7 +132,7 @@ TEST_FUNC(XcPKEncPublic)
 	ret = XcPKEncPublic(pub_key, input_buffer, output_buffer);
 	GEN_CHECK(ret, ==, 0, "XcPKEncPublic return");
 	memset(input_buffer, 0, BUFFER_SIZE);
-	GEN_CHECK_ARRAY(output_buffer, input_buffer, BUFFER_SIZE, "output_buffer");
+	GEN_CHECK_ARRAY(output_buffer, ==, input_buffer, BUFFER_SIZE, "output_buffer");
 
 	// Using bogus_data as modulus buffer size freezes (crash?) my xbox so I won't test it
 
@@ -195,7 +195,7 @@ TEST_FUNC(XcPKDecPrivate)
 	ret = XcPKDecPrivate(prv_key, input_buffer, output_buffer);
 	GEN_CHECK(ret, ==, 0, "XcPKDecPrivate return");
 	memset(input_buffer, 0, BUFFER_SIZE);
-	GEN_CHECK_ARRAY(output_buffer, input_buffer, BUFFER_SIZE, "output_buffer");
+	GEN_CHECK_ARRAY(output_buffer, ==, input_buffer, BUFFER_SIZE, "output_buffer");
 	memcpy(prv_key, original_magic_string, 4);
 
 	TEST_END();

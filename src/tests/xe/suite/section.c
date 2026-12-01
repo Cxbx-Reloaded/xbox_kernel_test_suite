@@ -136,7 +136,7 @@ TEST_FUNC(XeLoadSection)
     GEN_CHECK(section_is_loaded, ==, TRUE, "section_is_loaded");
     if (section_is_loaded) {
         // Verify that both strings do match
-        GEN_CHECK_ARRAY(load_section_string, preload_section_string, ARRAY_SIZE(preload_section_string), "section_test_string");
+        GEN_CHECK_ARRAY(load_section_string, ==, preload_section_string, ARRAY_SIZE(preload_section_string), "section_test_string");
     }
     (void)XeUnloadSection(test_section);
     if (TEST_IS_FAILED) {
@@ -157,12 +157,12 @@ TEST_FUNC(XeLoadSection)
         for (; ii < section_tests1[i];) {
             ii++;
             NTSTATUS status = XeLoadSection(test_section);
-            GEN_CHECK_ARRAY_MEMBER_ARRAY_DIRECT(status, STATUS_SUCCESS, SECTION_TESTS1_STR, i, "return_status", ii);
-            GEN_CHECK_ARRAY_MEMBER_ARRAY_DIRECT(test_section->SectionReferenceCount, ii, SECTION_TESTS1_STR, i, "section_ref_count", ii);
-            GEN_CHECK_ARRAY_MEMBER_ARRAY_DIRECT((*test_section->HeadReferenceCount), page_step, SECTION_TESTS1_STR, i, "head_ref_count", ii);
-            GEN_CHECK_ARRAY_MEMBER_ARRAY_DIRECT((*test_section->TailReferenceCount), page_step, SECTION_TESTS1_STR, i, "tail_ref_count", ii);
+            GEN_CHECK_ARRAY_MEMBER_ARRAY_DIRECT(status, ==, STATUS_SUCCESS, SECTION_TESTS1_STR, i, "return_status", ii);
+            GEN_CHECK_ARRAY_MEMBER_ARRAY_DIRECT(test_section->SectionReferenceCount, ==, ii, SECTION_TESTS1_STR, i, "section_ref_count", ii);
+            GEN_CHECK_ARRAY_MEMBER_ARRAY_DIRECT((*test_section->HeadReferenceCount), ==, page_step, SECTION_TESTS1_STR, i, "head_ref_count", ii);
+            GEN_CHECK_ARRAY_MEMBER_ARRAY_DIRECT((*test_section->TailReferenceCount), ==, page_step, SECTION_TESTS1_STR, i, "tail_ref_count", ii);
             section_is_loaded = MmIsAddressValid((PVOID)load_section_string);
-            GEN_CHECK_ARRAY_MEMBER_ARRAY_DIRECT(section_is_loaded, TRUE, SECTION_TESTS1_STR, i, "section_is_loaded", ii);
+            GEN_CHECK_ARRAY_MEMBER_ARRAY_DIRECT(section_is_loaded, ==, TRUE, SECTION_TESTS1_STR, i, "section_is_loaded", ii);
             if (TEST_IS_FAILED) {
                 break;
             }
@@ -194,12 +194,12 @@ TEST_FUNC(XeLoadSection)
         signed init_step = getSectionPageStep(test_section);
 
         NTSTATUS status = XeLoadSection(test_section);
-        GEN_CHECK_ARRAY_MEMBER_DIRECT(status, STATUS_SUCCESS, SECTION_TESTS2_STR, i, "return_status");
-        GEN_CHECK_ARRAY_MEMBER_DIRECT(test_section->SectionReferenceCount, 1, SECTION_TESTS2_STR, i, "section_ref_count");
-        GEN_CHECK_ARRAY_MEMBER_DIRECT((*test_section->HeadReferenceCount), (section_tests2[i].set_headCount + init_step), SECTION_TESTS2_STR, i, "head_ref_count");
-        GEN_CHECK_ARRAY_MEMBER_DIRECT((*test_section->TailReferenceCount), (section_tests2[i].set_tailCount + init_step), SECTION_TESTS2_STR, i, "tail_ref_count");
+        GEN_CHECK_ARRAY_MEMBER_DIRECT(status, ==, STATUS_SUCCESS, SECTION_TESTS2_STR, i, "return_status");
+        GEN_CHECK_ARRAY_MEMBER_DIRECT(test_section->SectionReferenceCount, ==, 1, SECTION_TESTS2_STR, i, "section_ref_count");
+        GEN_CHECK_ARRAY_MEMBER_DIRECT((*test_section->HeadReferenceCount), ==, (section_tests2[i].set_headCount + init_step), SECTION_TESTS2_STR, i, "head_ref_count");
+        GEN_CHECK_ARRAY_MEMBER_DIRECT((*test_section->TailReferenceCount), ==, (section_tests2[i].set_tailCount + init_step), SECTION_TESTS2_STR, i, "tail_ref_count");
         section_is_loaded = MmIsAddressValid((PVOID)load_section_string);
-        GEN_CHECK_ARRAY_MEMBER_DIRECT(section_is_loaded, TRUE, SECTION_TESTS2_STR, i, "section_is_loaded");
+        GEN_CHECK_ARRAY_MEMBER_DIRECT(section_is_loaded, ==, TRUE, SECTION_TESTS2_STR, i, "section_is_loaded");
 
         // Safely unload the section to reset state for the next test iteration
         (*test_section->HeadReferenceCount) = init_step;
@@ -207,7 +207,7 @@ TEST_FUNC(XeLoadSection)
         (void)XeUnloadSection(test_section);
         // Ensure the target section is no longer loaded in memory
         section_is_loaded = MmIsAddressValid((PVOID)load_section_string);
-        GEN_CHECK_ARRAY_MEMBER_DIRECT(!section_is_loaded, TRUE, SECTION_TESTS2_STR, i, "section_is_not_loaded");
+        GEN_CHECK_ARRAY_MEMBER_DIRECT(!section_is_loaded, ==, TRUE, SECTION_TESTS2_STR, i, "section_is_not_loaded");
         if (TEST_IS_FAILED) {
             break;
         }
@@ -287,19 +287,19 @@ TEST_FUNC(XeUnloadSection)
         for (; ii > 0;) {
             ii--;
             status = XeUnloadSection(test_section);
-            GEN_CHECK_ARRAY_MEMBER_ARRAY_DIRECT(status, STATUS_SUCCESS, SECTION_TESTS1_STR, i, "return_status", ii);
-            GEN_CHECK_ARRAY_MEMBER_ARRAY_DIRECT(test_section->SectionReferenceCount, ii, SECTION_TESTS1_STR, i, "section_ref_count", ii);
-            GEN_CHECK_ARRAY_MEMBER_ARRAY_DIRECT((*test_section->HeadReferenceCount), (ii ? page_step : 0), SECTION_TESTS1_STR, i, "head_ref_count", ii);
-            GEN_CHECK_ARRAY_MEMBER_ARRAY_DIRECT((*test_section->TailReferenceCount), (ii ? page_step : 0), SECTION_TESTS1_STR, i, "tail_ref_count", ii);
+            GEN_CHECK_ARRAY_MEMBER_ARRAY_DIRECT(status, ==, STATUS_SUCCESS, SECTION_TESTS1_STR, i, "return_status", ii);
+            GEN_CHECK_ARRAY_MEMBER_ARRAY_DIRECT(test_section->SectionReferenceCount, ==, ii, SECTION_TESTS1_STR, i, "section_ref_count", ii);
+            GEN_CHECK_ARRAY_MEMBER_ARRAY_DIRECT((*test_section->HeadReferenceCount), ==, (ii ? page_step : 0), SECTION_TESTS1_STR, i, "head_ref_count", ii);
+            GEN_CHECK_ARRAY_MEMBER_ARRAY_DIRECT((*test_section->TailReferenceCount), ==, (ii ? page_step : 0), SECTION_TESTS1_STR, i, "tail_ref_count", ii);
             section_is_loaded = MmIsAddressValid((PVOID)load_section_string);
-            GEN_CHECK_ARRAY_MEMBER_ARRAY_DIRECT(section_is_loaded, (ii != 0), SECTION_TESTS1_STR, i, "section_is_loaded", ii);
+            GEN_CHECK_ARRAY_MEMBER_ARRAY_DIRECT(section_is_loaded, ==, (ii != 0), SECTION_TESTS1_STR, i, "section_is_loaded", ii);
             if (TEST_IS_FAILED) {
                 break;
             }
         }
         // Test #2b: Verify the extra unload call will return an error code
         status = XeUnloadSection(test_section);
-        GEN_CHECK_ARRAY_MEMBER_DIRECT(status, STATUS_INVALID_PARAMETER, SECTION_TESTS1_STR, i, "return_status");
+        GEN_CHECK_ARRAY_MEMBER_DIRECT(status, ==, STATUS_INVALID_PARAMETER, SECTION_TESTS1_STR, i, "return_status");
         if (TEST_IS_FAILED) {
             TEST_END();
         }
@@ -328,12 +328,12 @@ TEST_FUNC(XeUnloadSection)
         signed init_step = getSectionPageStep(test_section);
 
         status = XeUnloadSection(test_section);
-        GEN_CHECK_ARRAY_MEMBER_DIRECT(status, STATUS_SUCCESS, SECTION_TESTS2_STR, i, "return_status");
-        GEN_CHECK_ARRAY_MEMBER_DIRECT(test_section->SectionReferenceCount, 0, SECTION_TESTS2_STR, i, "section_ref_count");
-        GEN_CHECK_ARRAY_MEMBER_DIRECT((*test_section->HeadReferenceCount), (section_tests2[i].set_headCount - init_step), SECTION_TESTS2_STR, i, "head_ref_count");
-        GEN_CHECK_ARRAY_MEMBER_DIRECT((*test_section->TailReferenceCount), (section_tests2[i].set_tailCount - init_step), SECTION_TESTS2_STR, i, "tail_ref_count");
+        GEN_CHECK_ARRAY_MEMBER_DIRECT(status, ==, STATUS_SUCCESS, SECTION_TESTS2_STR, i, "return_status");
+        GEN_CHECK_ARRAY_MEMBER_DIRECT(test_section->SectionReferenceCount, ==, 0, SECTION_TESTS2_STR, i, "section_ref_count");
+        GEN_CHECK_ARRAY_MEMBER_DIRECT((*test_section->HeadReferenceCount), ==, (section_tests2[i].set_headCount - init_step), SECTION_TESTS2_STR, i, "head_ref_count");
+        GEN_CHECK_ARRAY_MEMBER_DIRECT((*test_section->TailReferenceCount), ==, (section_tests2[i].set_tailCount - init_step), SECTION_TESTS2_STR, i, "tail_ref_count");
         section_is_loaded = MmIsAddressValid((PVOID)load_section_string);
-        GEN_CHECK_ARRAY_MEMBER_DIRECT(section_is_loaded, TRUE, SECTION_TESTS2_STR, i, "section_is_loaded");
+        GEN_CHECK_ARRAY_MEMBER_DIRECT(section_is_loaded, ==, TRUE, SECTION_TESTS2_STR, i, "section_is_loaded");
 
         // Prime the section again to prepare for the next loop test
         (void)XeLoadSection(test_section);

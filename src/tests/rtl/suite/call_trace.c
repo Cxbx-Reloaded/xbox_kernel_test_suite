@@ -30,7 +30,7 @@ TEST_FUNC(RtlCaptureStackBackTrace)
         GEN_CHECK(frames_count, ==, frames_capture, "frames_count1");
 
         PULONG frames_expected_offset = frames_expected + frames_skip;
-        GEN_CHECK_ARRAY(frames_test, frames_expected_offset, frames_count, "frames1");
+        GEN_CHECK_ARRAY(frames_test, ==, frames_expected_offset, frames_count, "frames1");
 
         for (unsigned i = frames_skip; i < frames_skip + frames_count; i++) {
             frames_hash_expected += frames_expected[i];
@@ -47,7 +47,7 @@ TEST_FUNC(RtlCaptureStackBackTrace)
         GEN_CHECK(frames_count, ==, frames_capture, "frames_count2");
 
         frames_expected_offset = frames_expected + frames_skip;
-        GEN_CHECK_ARRAY(frames_test, frames_expected_offset, frames_count, "frames2");
+        GEN_CHECK_ARRAY(frames_test, ==, frames_expected_offset, frames_count, "frames2");
 
         for (unsigned i = frames_skip; i < frames_skip + frames_count; i++) {
             frames_hash_expected += frames_expected[i];
@@ -64,7 +64,7 @@ TEST_FUNC(RtlCaptureStackBackTrace)
         GEN_CHECK(frames_count, ==, frames_capture, "frames_count3");
 
         frames_expected_offset = frames_expected + frames_skip;
-        GEN_CHECK_ARRAY(frames_test, frames_expected_offset, frames_count, "frames3");
+        GEN_CHECK_ARRAY(frames_test, ==, frames_expected_offset, frames_count, "frames3");
 
         for (unsigned i = frames_skip; i < frames_skip + frames_count; i++) {
             frames_hash_expected += frames_expected[i];
