@@ -31,15 +31,15 @@ TEST_FUNC(PsCreateSystemThreadEx)
 
     NTSTATUS status = PsCreateSystemThreadEx(
         &thread_handle,
-        0,     // ThreadExtraSize
+        0,             // ThreadExtensionSize
         3 * PAGE_SIZE, // KernelStackSize
-        0,     // TlsDataSize
-        NULL,  // ThreadId
-        NULL,  // StartContext1
-        NULL,  // StartContext2
-        FALSE, // CreateSuspended
-        FALSE, // DebugStack
-        (PKSYSTEM_ROUTINE)test_threadex_proc
+        0,             // TlsDataSize
+        NULL,          // ThreadId
+        NULL,          // StartRoutine (optional: passed on to SystemRoutine)
+        NULL,          // StartContext (passed on to SystemRoutine)
+        FALSE,         // CreateSuspended
+        FALSE,         // DebuggerThread
+        (PKSYSTEM_ROUTINE)test_threadex_proc // SystemRoutine (required)
     );
     GEN_CHECK(status, STATUS_SUCCESS, "thread created");
 
