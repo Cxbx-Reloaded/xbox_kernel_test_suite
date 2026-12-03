@@ -30,7 +30,7 @@ TEST_FUNC(RtlFillMemoryUlong)
             expected_fills[k] = fill_tests[i].fill;
         }
         RtlFillMemoryUlong(buffer, fill_tests[i].length * sizeof(ULONG), fill_tests[i].fill);
-        GEN_CHECK_ARRAY(buffer, expected_fills, buf_len, "fills");
+        GEN_CHECK_ARRAY(buffer, ==, expected_fills, buf_len, "fills");
     }
 
     TEST_END();

@@ -17,7 +17,7 @@ TEST_FUNC(RtlCaptureStackBackTrace)
     frame_size = RtlWalkFrameChain((PVOID*)frames_expected, frame_size, 0);
     if (!frame_size) {
         // If we are not getting any return size, force fail.
-        GEN_CHECK(frame_size, 1, "frame_size");
+        GEN_CHECK(frame_size, ==, 1, "frame_size");
     }
     else {
         // Check all frames capture without any skip.
@@ -27,15 +27,15 @@ TEST_FUNC(RtlCaptureStackBackTrace)
         ULONG frames_hash_expected = 0, frames_hash_test = 0;
         USHORT frames_count = RtlCaptureStackBackTrace(frames_skip, frames_capture, (PVOID*)frames_test, &frames_hash_test);
 
-        GEN_CHECK(frames_count, frames_capture, "frames_count1");
+        GEN_CHECK(frames_count, ==, frames_capture, "frames_count1");
 
         PULONG frames_expected_offset = frames_expected + frames_skip;
-        GEN_CHECK_ARRAY(frames_test, frames_expected_offset, frames_count, "frames1");
+        GEN_CHECK_ARRAY(frames_test, ==, frames_expected_offset, frames_count, "frames1");
 
         for (unsigned i = frames_skip; i < frames_skip + frames_count; i++) {
             frames_hash_expected += frames_expected[i];
         }
-        GEN_CHECK(frames_hash_test, frames_hash_expected, "frames_hash1");
+        GEN_CHECK(frames_hash_test, ==, frames_hash_expected, "frames_hash1");
 
         // Choose specific portion of the frames we want to check against.
         frames_skip = frame_size / 2;
@@ -44,15 +44,15 @@ TEST_FUNC(RtlCaptureStackBackTrace)
         frames_hash_expected = frames_hash_test = 0;
         frames_count = RtlCaptureStackBackTrace(frames_skip, frames_capture, (PVOID*)frames_test, &frames_hash_test);
 
-        GEN_CHECK(frames_count, frames_capture, "frames_count2");
+        GEN_CHECK(frames_count, ==, frames_capture, "frames_count2");
 
         frames_expected_offset = frames_expected + frames_skip;
-        GEN_CHECK_ARRAY(frames_test, frames_expected_offset, frames_count, "frames2");
+        GEN_CHECK_ARRAY(frames_test, ==, frames_expected_offset, frames_count, "frames2");
 
         for (unsigned i = frames_skip; i < frames_skip + frames_count; i++) {
             frames_hash_expected += frames_expected[i];
         }
-        GEN_CHECK(frames_hash_test, frames_hash_expected, "frames_hash2");
+        GEN_CHECK(frames_hash_test, ==, frames_hash_expected, "frames_hash2");
 
         // Choose specific portion of the frames we want to check against.
         frames_skip = frame_size / 2;
@@ -61,15 +61,15 @@ TEST_FUNC(RtlCaptureStackBackTrace)
         frames_hash_expected = frames_hash_test = 0;
         frames_count = RtlCaptureStackBackTrace(frames_skip, frames_capture, (PVOID*)frames_test, &frames_hash_test);
 
-        GEN_CHECK(frames_count, frames_capture, "frames_count3");
+        GEN_CHECK(frames_count, ==, frames_capture, "frames_count3");
 
         frames_expected_offset = frames_expected + frames_skip;
-        GEN_CHECK_ARRAY(frames_test, frames_expected_offset, frames_count, "frames3");
+        GEN_CHECK_ARRAY(frames_test, ==, frames_expected_offset, frames_count, "frames3");
 
         for (unsigned i = frames_skip; i < frames_skip + frames_count; i++) {
             frames_hash_expected += frames_expected[i];
         }
-        GEN_CHECK(frames_hash_test, frames_hash_expected, "frames_hash3");
+        GEN_CHECK(frames_hash_test, ==, frames_hash_expected, "frames_hash3");
     }
 
     free(frames_expected);
@@ -93,9 +93,9 @@ TEST_FUNC(RtlGetCallersAddress)
 
     stub_RtlGetCallersAddress((PVOID*)&CallerAddress_test, (PVOID*)&CallersCaller_test, &CallerAddress_expected);
 
-    GEN_CHECK(CallerAddress_test, CallerAddress_expected, "CallerAddress");
+    GEN_CHECK(CallerAddress_test, ==, CallerAddress_expected, "CallerAddress");
 
-    GEN_CHECK(CallersCaller_test, CallersCaller_expected, "CallersCaller");
+    GEN_CHECK(CallersCaller_test, ==, CallersCaller_expected, "CallersCaller");
 
     TEST_END();
 }
@@ -129,7 +129,7 @@ TEST_FUNC(RtlWalkFrameChain)
     ULONG total = stub_RtlWalkFrameChain1of4((PVOID*)callers, count);
 
     // Last time checked on hardware, there's total of 8 calls.
-    GEN_CHECK(total, 8, "total");
+    GEN_CHECK(total, ==, 8, "total");
 
     // We are checking for child calls in this function for verification.
     GEN_CHECK_RANGE(callers[0], (ULONG)(PVOID)stub_RtlWalkFrameChain4of4, 0x50, "callers[0]");

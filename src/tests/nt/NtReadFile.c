@@ -53,7 +53,7 @@ TEST_FUNC(NtReadFile)
         status = NtWaitForSingleObject((void*)handle, FALSE, (void*)NULL);
     }
 
-    GEN_CHECK(NT_SUCCESS(status), TRUE, "status (boolean)");
+    GEN_CHECK(NT_SUCCESS(status), ==, TRUE, "status (boolean)");
     NtClose(handle);
 
     TEST_END();

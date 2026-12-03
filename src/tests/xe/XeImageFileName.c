@@ -14,7 +14,7 @@ TEST_FUNC(XeImageFileName)
 
     // Test #1: Verify the filename is set before continuing with the test
     PANSI_STRING pName = (PANSI_STRING)XeImageFileName;
-    GEN_CHECK(pName != NULL, TRUE, "filename_is_set");
+    GEN_CHECK(pName, !=, NULL, "filename_is_set");
     if (TEST_IS_FAILED) {
         TEST_END();
     }
@@ -35,7 +35,7 @@ TEST_FUNC(XeImageFileName)
     }
 
     // Test #4: Buffer must not be NULL
-    GEN_CHECK(pName->Buffer != NULL, TRUE, "buffer_is_set");
+    GEN_CHECK(pName->Buffer, !=, NULL, "buffer_is_set");
     if (TEST_IS_FAILED) {
         TEST_END();
     }
@@ -46,14 +46,14 @@ TEST_FUNC(XeImageFileName)
     // Verify no embedded nulls exist within the declared length, which would
     // indicate corruption or a malformed string.
     BOOL no_embedded_null = (memchr(pName->Buffer, '\0', pName->Length) == NULL);
-    GEN_CHECK(no_embedded_null, TRUE, "contain_no_embedded_null");
+    GEN_CHECK(no_embedded_null, ==, TRUE, "contain_no_embedded_null");
     if (TEST_IS_FAILED) {
         TEST_END();
     }
 
     // Test #6: The path should start with "\Device\"
     const CHAR expected_device_prefix[8] = "\\Device\\";
-    GEN_CHECK_ARRAY(pName->Buffer, expected_device_prefix, ARRAY_SIZE(expected_device_prefix), "starts_with_device_prefix");
+    GEN_CHECK_ARRAY(pName->Buffer, ==, expected_device_prefix, ARRAY_SIZE(expected_device_prefix), "starts_with_device_prefix");
     if (TEST_IS_FAILED) {
         TEST_END();
     }
@@ -64,14 +64,14 @@ TEST_FUNC(XeImageFileName)
 
     // Test #7: Find the next backslash isolating the device node segment
     const PCHAR sub_buffer_next_slash = memchr(sub_buffer, '\\', sub_length);
-    GEN_CHECK(sub_buffer_next_slash != NULL, TRUE, "has_path_separator_after_device_node");
+    GEN_CHECK(sub_buffer_next_slash, !=, NULL, "has_path_separator_after_device_node");
     if (TEST_IS_FAILED) {
         TEST_END();
     }
 
     // Test #8: Make sure the device node is valid
     size_t device_node_length = sub_buffer_next_slash - sub_buffer;
-    GEN_CHECK(device_node_length > 0, TRUE, "valid_device_node_length");
+    GEN_CHECK(device_node_length, >, 0, "valid_device_node_length");
 
     // Test #9: Check for at least one character after the last backslash
     unsigned filename_length = 0;

@@ -68,19 +68,19 @@ static BOOL NtResumeSuspendThreadInline(const char* test_name, BOOL suspend, thr
 
     if (suspend) {
         status = NtSuspendThread(NULL, NULL);
-        GEN_CHECK(status, STATUS_INVALID_HANDLE, "status");
+        GEN_CHECK(status, ==, STATUS_INVALID_HANDLE, "status");
         status = NtSuspendThread((HANDLE)0xDEADBEEF, NULL);
-        GEN_CHECK(status, STATUS_INVALID_HANDLE, "status");
+        GEN_CHECK(status, ==, STATUS_INVALID_HANDLE, "status");
     }
     else {
         status = NtResumeThread(NULL, NULL);
-        GEN_CHECK(status, STATUS_INVALID_HANDLE, "status");
+        GEN_CHECK(status, ==, STATUS_INVALID_HANDLE, "status");
         status = NtResumeThread((HANDLE)0xDEADBEEF, NULL);
-        GEN_CHECK(status, STATUS_INVALID_HANDLE, "status");
+        GEN_CHECK(status, ==, STATUS_INVALID_HANDLE, "status");
     }
 
     HANDLE hThread = CreateThread(NULL, 0, NtResumeSuspendThread_sync, (void*)&thread_data, (suspend ? CREATE_SUSPENDED : 0), NULL);
-    GEN_CHECK(hThread != NULL, TRUE, "valid handle");
+    GEN_CHECK(hThread, !=, NULL, "valid handle");
     if (!hThread) {
         print("  ERROR: Did not create thread");
         TEST_FAILED();
@@ -103,13 +103,13 @@ static BOOL NtResumeSuspendThreadInline(const char* test_name, BOOL suspend, thr
         if (test->nextFuncAPI) {
             status = test->nextFuncAPI(hThread, &old_suspend_count);
             test->return_suspendCount = old_suspend_count;
-            GEN_CHECK(status, STATUS_SUCCESS, "status");
+            GEN_CHECK(status, ==, STATUS_SUCCESS, "status");
         }
     }
 
-    GEN_CHECK_ARRAY_MEMBER(thread_tests, return_threadCounter, expected_threadCounter, total, "thread_tests");
-    GEN_CHECK_ARRAY_MEMBER(thread_tests, expected_statusWait, return_statusWait, total, "thread_tests");
-    GEN_CHECK_ARRAY_MEMBER(thread_tests, expected_suspendCount, return_suspendCount, total, "thread_tests");
+    GEN_CHECK_ARRAY_MEMBER(thread_tests, return_threadCounter, ==, expected_threadCounter, total, "thread_tests");
+    GEN_CHECK_ARRAY_MEMBER(thread_tests, expected_statusWait, ==, return_statusWait, total, "thread_tests");
+    GEN_CHECK_ARRAY_MEMBER(thread_tests, expected_suspendCount, ==, return_suspendCount, total, "thread_tests");
 
     if (suspend) {
         // Test for maximum suspended count limit
@@ -132,17 +132,17 @@ static BOOL NtResumeSuspendThreadInline(const char* test_name, BOOL suspend, thr
             // If an exception is caught, then don't increment the count
             is_caught = TRUE;
         }
-        GEN_CHECK(is_caught, -1, "is_caught");
-        GEN_CHECK(suspend_count, 0x7F, "suspend_count_current");
-        GEN_CHECK(status_try, STATUS_SUSPEND_COUNT_EXCEEDED, "status");
-        GEN_CHECK(status, STATUS_SUCCESS, "status_exception");
+        GEN_CHECK(is_caught, ==, -1, "is_caught");
+        GEN_CHECK(suspend_count, ==, 0x7F, "suspend_count_current");
+        GEN_CHECK(status_try, ==, STATUS_SUSPEND_COUNT_EXCEEDED, "status");
+        GEN_CHECK(status, ==, STATUS_SUCCESS, "status_exception");
 
         (void)NtResumeThread(hThread, &suspend_count); // Require to get the updated suspend count which will start decrement from here.
         do {
             suspend_count_old = suspend_count;
             (void)NtResumeThread(hThread, &suspend_count);
         } while (suspend_count < suspend_count_old);
-        GEN_CHECK(suspend_count, 0, "suspend_count");
+        GEN_CHECK(suspend_count, ==, 0, "suspend_count");
     }
 
     // End of test, tell the other thread to terminate

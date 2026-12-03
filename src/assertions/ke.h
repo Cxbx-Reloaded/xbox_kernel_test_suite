@@ -7,7 +7,7 @@
     expected_Apc, \
     line_number \
 ) \
-    GEN_CHECK_EX(thread->KernelApcDisable, expected_Apc, ".KernelApcDisable", line_number)
+    GEN_CHECK_EX(thread->KernelApcDisable, ==, expected_Apc, ".KernelApcDisable", line_number)
 #define assert_critical_region( \
     thread, \
     expected_Apc \

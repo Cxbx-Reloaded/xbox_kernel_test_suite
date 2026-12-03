@@ -19,7 +19,7 @@ TEST_FUNC(PsThreadObjectType)
 
     test_passed &= assert_object_type(&PsThreadObjectType, 'erhT', FALSE, FALSE, FALSE, TEST_GET_API_NAME);
     HANDLE thread_handle = CreateThread(NULL, 0, dummy_thread, NULL, 0, NULL);
-    GEN_CHECK(thread_handle != INVALID_HANDLE_VALUE, TRUE, "thread_handle");
+    GEN_CHECK(thread_handle, !=, INVALID_HANDLE_VALUE, "thread_handle");
     if (thread_handle != INVALID_HANDLE_VALUE) {
         test_passed &= assert_object_header_type(&PsThreadObjectType, thread_handle);
         do {
@@ -32,7 +32,7 @@ TEST_FUNC(PsThreadObjectType)
         }
         while(1);
         BOOL close = CloseHandle(thread_handle);
-        GEN_CHECK(close, TRUE, "close handle");
+        GEN_CHECK(close, ==, TRUE, "close handle");
     }
 
     TEST_END();

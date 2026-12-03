@@ -53,7 +53,7 @@ TEST_FUNC(RtlUpperChar)
     for (unsigned i = 0; i < expected_length; i++) {
         results[i] = RtlUpperChar((CHAR)i);
     }
-    GEN_CHECK_ARRAY(results, expected_outputs, expected_length, "results");
+    GEN_CHECK_ARRAY(results, ==, expected_outputs, expected_length, "results");
 
     TEST_END();
 }
@@ -89,32 +89,32 @@ TEST_FUNC(RtlUpperString)
     /* Empty String Test */
     RtlInitAnsiString(&src_str, "");
     RtlUpperString(&res_str, &src_str);
-    GEN_CHECK(strncmp(res_str.Buffer, "", res_str.Length) == 0, TRUE, "empty");
+    GEN_CHECK(strncmp(res_str.Buffer, "", res_str.Length), ==, 0, "empty");
 
     /* Lowercase String Test */
     RtlInitAnsiString(&src_str, "xbox");
     RtlUpperString(&res_str, &src_str);
-    GEN_CHECK(strncmp(res_str.Buffer, "XBOX", res_str.Length) == 0, TRUE, "compare");
+    GEN_CHECK(strncmp(res_str.Buffer, "XBOX", res_str.Length), ==, 0, "compare");
 
     /* Lowercase Single Character Test */
     RtlInitAnsiString(&src_str, "x");
     RtlUpperString(&res_str, &src_str);
-    GEN_CHECK(strncmp(res_str.Buffer, "X", res_str.Length) == 0, TRUE, "compare");
+    GEN_CHECK(strncmp(res_str.Buffer, "X", res_str.Length), ==, 0, "compare");
 
     /* Uppercase Single Character Test */
     RtlInitAnsiString(&src_str, "X");
     RtlUpperString(&res_str, &src_str);
-    GEN_CHECK(strncmp(res_str.Buffer, "X", res_str.Length) == 0, TRUE, "compare");
+    GEN_CHECK(strncmp(res_str.Buffer, "X", res_str.Length), ==, 0, "compare");
 
     /* 100 Lowercase Characters Test */
     RtlInitAnsiString(&src_str, rnd_letters);
     RtlUpperString(&res_str, &src_str);
-    GEN_CHECK_ARRAY(res_str.Buffer, rnd_letters_upper, ARRAY_SIZE(rnd_letters_upper) - 1, "compare");
+    GEN_CHECK_ARRAY(res_str.Buffer, ==, rnd_letters_upper, ARRAY_SIZE(rnd_letters_upper) - 1, "compare");
 
     /* Uppercase String Test */
     RtlInitAnsiString(&src_str, "XBOX");
     RtlUpperString(&res_str, &src_str);
-    GEN_CHECK(strncmp(res_str.Buffer, "XBOX", res_str.Length) == 0, TRUE, "compare");
+    GEN_CHECK(strncmp(res_str.Buffer, "XBOX", res_str.Length), ==, 0, "compare");
 
     TEST_END();
 }
