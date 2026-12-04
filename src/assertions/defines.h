@@ -19,6 +19,8 @@
     } \
     return test_passed
 
+// GEN_CHECK prefix section begin
+
 #define GEN_CHECK_EX(check_var, op, expected_var, var_name, func_line) \
     if (!((check_var) op (expected_var))) { \
         print( \
@@ -196,3 +198,114 @@
     }
 #define GEN_CHECK_NESTED_MEMBER(var, m_check, op, m_expected, size_1, size_2, var_name) \
     GEN_CHECK_NESTED_MEMBER_EX(var, m_check, op, m_expected, size_1, size_2, var_name, __LINE__)
+
+// GEN_CHECK prefix section end
+// GEN_WARN prefix section begin
+
+#define GEN_WARN_EX(check_var1, op, check_var2, var_name, func_line) \
+    if ((check_var1) op (check_var2)) { \
+        print( \
+            ((sizeof(check_var1) > 4) ? \
+                "  WARN(line %d): %s 0x%llX " #op " 0x%llX" : \
+                "  WARN(line %d): %s 0x%X " #op " 0x%X" \
+            ), \
+            func_line, var_name, (check_var1), (check_var2) \
+        ); \
+    }
+#define GEN_WARN(check_var1, op, check_var2, var_name) GEN_WARN_EX(check_var1, op, check_var2, var_name, __LINE__)
+
+#define GEN_WARN_ARRAY_DIRECT_EX(check_var1, op, check_var2, var_name, index, func_line) \
+    if ((check_var1) op (check_var2)) { \
+        print( \
+            ((sizeof((check_var1)) > 4) ? \
+                "  WARN(line %d): array %s[%u] 0x%llX " #op " 0x%llX" : \
+                "  WARN(line %d): array %s[%u] 0x%X " #op " 0x%X" \
+            ), \
+            func_line, var_name, (unsigned)index, (check_var1), (check_var2) \
+        ); \
+    }
+#define GEN_WARN_ARRAY_DIRECT(check_var1, op, check_var2, var_name, index) \
+    GEN_WARN_ARRAY_DIRECT_EX(check_var1, op, check_var2, var_name, index, __LINE__)
+
+#define GEN_WARN_ARRAY_INDEX_EX(check_var1, op, check_var2, var_name, index, func_line) \
+    GEN_WARN_ARRAY_DIRECT_EX((check_var1)[index], op, (check_var2)[index], var_name, index, func_line)
+
+#define GEN_WARN_ARRAY_INDEX(check_var1, op, check_var2, var_name, index) \
+    GEN_WARN_ARRAY_INDEX_EX(check_var1, op, check_var2, var_name, index, __LINE__)
+
+#define GEN_WARN_ARRAY_EX(check_var1, op, check_var2, size, var_name, func_line) \
+    for (unsigned i = 0; i < (size); i++) { \
+        GEN_WARN_ARRAY_INDEX_EX(check_var1, op, check_var2, var_name, i, func_line) \
+    }
+#define GEN_WARN_ARRAY(check_var1, op, check_var2, size, var_name) GEN_WARN_ARRAY_EX(check_var1, op, check_var2, size, var_name, __LINE__)
+
+#define GEN_WARN_ARRAY_MEMBER_DIRECT_EX(check_var1, op, check_var2, var_name, index, member_name, func_line) \
+    if ((check_var1) op (check_var2)) { \
+        print( \
+            ((sizeof((check_var1)) > 4) ? \
+                "  WARN(line %d): array member %s[%u].%s 0x%llX " #op " 0x%llX" : \
+                "  WARN(line %d): array member %s[%u].%s 0x%X " #op " 0x%X" \
+            ), \
+            func_line, var_name, (unsigned)index, member_name, (check_var1), (check_var2) \
+        ); \
+    }
+#define GEN_WARN_ARRAY_MEMBER_DIRECT(check_var1, op, check_var2, var_name, index, member_name) \
+    GEN_WARN_ARRAY_MEMBER_DIRECT_EX(check_var1, op, check_var2, var_name, index, member_name, __LINE__)
+
+#define GEN_WARN_ARRAY_MEMBER_INDEX_EX(var, m_check1, op, m_check2, var_name, index, func_line) \
+    GEN_WARN_ARRAY_MEMBER_DIRECT_EX((var)[index].m_check1, op, (var)[index].m_check2, var_name, index, #m_check1, func_line)
+
+#define GEN_WARN_ARRAY_MEMBER_INDEX(var, m_check1, op, m_check2, var_name, index) \
+    GEN_WARN_ARRAY_MEMBER_INDEX_EX(var, m_check1, op, m_check2, var_name, index, __LINE__)
+
+#define GEN_WARN_ARRAY_MEMBER_EX(var, m_check1, op, m_check2, size, var_name, func_line) \
+    for (unsigned i = 0; i < (size); i++) { \
+        GEN_WARN_ARRAY_MEMBER_INDEX_EX(var, m_check1, op, m_check2, var_name, i, func_line); \
+    }
+#define GEN_WARN_ARRAY_MEMBER(var, m_check1, op, m_check2, size, var_name) GEN_WARN_ARRAY_MEMBER_EX(var, m_check1, op, m_check2, size, var_name, __LINE__)
+
+#define GEN_WARN_ARRAY_MEMBER_ARRAY_DIRECT_EX(check_var1, op, check_var2, var_name, index_1, member_name, index_2, func_line) \
+    if ((check_var1) op (check_var2)) { \
+        print( \
+            ((sizeof((check_var1)) > 4) ? \
+                "  WARN(line %d): member array %s[%u].%s[0x%08X] 0x%llX " #op " 0x%llX" : \
+                "  WARN(line %d): member array %s[%u].%s[0x%08X] 0x%X " #op " 0x%X" \
+            ), \
+            func_line, var_name, (unsigned)index_1, member_name, (unsigned)index_2, (check_var1), (check_var2) \
+        ); \
+    }
+#define GEN_WARN_ARRAY_MEMBER_ARRAY_DIRECT(check_var1, op, check_var2, var_name, index_1, member_name, index_2) \
+    GEN_WARN_ARRAY_MEMBER_ARRAY_DIRECT_EX(check_var1, op, check_var2, var_name, index_1, member_name, index_2, __LINE__)
+
+#define GEN_WARN_ARRAY_MEMBER_ARRAY_EX(var, m_check1, op, m_check2, size_1, size_2, var_name, func_line) \
+    for (unsigned i = 0; i < (size_1); i++) { \
+        for (unsigned ii = 0; ii < (size_2); ii++) { \
+            GEN_WARN_ARRAY_MEMBER_ARRAY_DIRECT_EX((var)[i].m_check1[ii], op, (var)[i].m_check2[ii], var_name, i, #m_check1, ii, func_line); \
+        } \
+    }
+#define GEN_WARN_ARRAY_MEMBER_ARRAY(var, m_check1, op, m_check2, size_1, size_2, var_name) \
+    GEN_WARN_ARRAY_MEMBER_ARRAY_EX(var, m_check1, op, m_check2, size_1, size_2, var_name, __LINE__)
+
+#define GEN_WARN_NESTED_MEMBER_DIRECT_EX(check_var1, op, check_var2, var_name, index_1, index_2, member_name, func_line) \
+    if ((check_var1) op (check_var2)) { \
+        print( \
+            ((sizeof((check_var1)) > 4) ? \
+                "  WARN(line %d): nested member %s[%u][0x%08X].%s 0x%llX " #op " 0x%llX" : \
+                "  WARN(line %d): nested member %s[%u][0x%08X].%s 0x%X " #op " 0x%X" \
+            ), \
+            func_line, var_name, (unsigned)index_1, (unsigned)index_2, member_name, (check_var1), (check_var2) \
+        ); \
+    }
+#define GEN_WARN_NESTED_MEMBER_DIRECT(check_var1, op, check_var2, var_name, index_1, index_2, member_name) \
+    GEN_WARN_NESTED_MEMBER_DIRECT_EX(check_var1, op, check_var2, var_name, index_1, index_2, member_name, __LINE__)
+
+#define GEN_WARN_NESTED_MEMBER_EX(var, m_check1, op, m_check2, size_1, size_2, var_name, func_line) \
+    for (unsigned i = 0; i < (size_1); i++) { \
+        for (unsigned ii = 0; ii < (size_2); ii++) { \
+            GEN_WARN_NESTED_MEMBER_DIRECT_EX((var)[i][ii].m_check1, op, (var)[i][ii].m_check2, var_name, i, ii, #m_check1, func_line); \
+        } \
+    }
+#define GEN_WARN_NESTED_MEMBER(var, m_check1, op, m_check2, size_1, size_2, var_name) \
+    GEN_WARN_NESTED_MEMBER_EX(var, m_check1, op, m_check2, size_1, size_2, var_name, __LINE__)
+
+// GEN_WARN prefix section end
