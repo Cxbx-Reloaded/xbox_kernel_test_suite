@@ -46,15 +46,15 @@ TEST_FUNC(PsCreateSystemThread)
         (PVOID)0x42,  // Context
         FALSE  // DebugStack
     );
-    GEN_CHECK(status, STATUS_SUCCESS, "thread created");
-    GEN_CHECK(thread_handle != NULL, TRUE, "handle not NULL");
+    GEN_CHECK(status, ==, STATUS_SUCCESS, "thread created");
+    GEN_CHECK(thread_handle, !=, NULL, "handle not NULL");
 
     if (NT_SUCCESS(status)) {
         // Wait for thread to finish
         status = wait_thread(thread_handle);
-        GEN_CHECK(status, STATUS_SUCCESS, "wait for thread");
-        GEN_CHECK(thread_ran, 1, "thread executed");
-        GEN_CHECK(thread_context_value, 0x42, "context passed correctly");
+        GEN_CHECK(status, ==, STATUS_SUCCESS, "wait for thread");
+        GEN_CHECK(thread_ran, ==, 1, "thread executed");
+        GEN_CHECK(thread_context_value, ==, 0x42, "context passed correctly");
         NtClose(thread_handle);
     }
 
@@ -67,8 +67,8 @@ TEST_FUNC(PsCreateSystemThread)
         (PVOID)0xDEADBEEF, FALSE
     );
     if (NT_SUCCESS(status)) {
-        GEN_CHECK(wait_thread(thread_handle), STATUS_SUCCESS, "thread finished");
-        GEN_CHECK(thread_context_value, 0xDEADBEEF, "large context value");
+        GEN_CHECK(wait_thread(thread_handle), ==, STATUS_SUCCESS, "thread finished");
+        GEN_CHECK(thread_context_value, ==, 0xDEADBEEF, "large context value");
         NtClose(thread_handle);
     }
 
@@ -81,9 +81,9 @@ TEST_FUNC(PsCreateSystemThread)
         NULL, FALSE
     );
     if (NT_SUCCESS(status)) {
-        GEN_CHECK(wait_thread(thread_handle), STATUS_SUCCESS, "thread finished");
-        GEN_CHECK(thread_ran, 1, "thread ran with NULL context");
-        GEN_CHECK(thread_context_value, 0, "NULL context received");
+        GEN_CHECK(wait_thread(thread_handle), ==, STATUS_SUCCESS, "thread finished");
+        GEN_CHECK(thread_ran, ==, 1, "thread ran with NULL context");
+        GEN_CHECK(thread_context_value, ==, 0, "NULL context received");
         NtClose(thread_handle);
     }
 
@@ -97,8 +97,8 @@ TEST_FUNC(PsCreateSystemThread)
         (PVOID)&thread_irql, FALSE
     );
     if (NT_SUCCESS(status)) {
-        GEN_CHECK(wait_thread(thread_handle), STATUS_SUCCESS, "thread finished");
-        GEN_CHECK(thread_irql, PASSIVE_LEVEL, "thread starts at PASSIVE_LEVEL");
+        GEN_CHECK(wait_thread(thread_handle), ==, STATUS_SUCCESS, "thread finished");
+        GEN_CHECK(thread_irql, ==, PASSIVE_LEVEL, "thread starts at PASSIVE_LEVEL");
         NtClose(thread_handle);
     }
 

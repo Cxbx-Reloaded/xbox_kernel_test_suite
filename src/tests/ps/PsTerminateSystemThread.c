@@ -44,10 +44,10 @@ TEST_FUNC(PsTerminateSystemThread)
         &thread_handle, NULL,
         (PKSTART_ROUTINE)terminate_success_thread, NULL, FALSE
     );
-    GEN_CHECK(status, STATUS_SUCCESS, "created success thread");
+    GEN_CHECK(status, ==, STATUS_SUCCESS, "created success thread");
     if (NT_SUCCESS(status)) {
         status = wait_thread(thread_handle);
-        GEN_CHECK(status, STATUS_SUCCESS, "wait for terminated thread");
+        GEN_CHECK(status, ==, STATUS_SUCCESS, "wait for terminated thread");
         NtClose(thread_handle);
     }
 
@@ -58,7 +58,7 @@ TEST_FUNC(PsTerminateSystemThread)
     );
     if (NT_SUCCESS(status)) {
         status = wait_thread(thread_handle);
-        GEN_CHECK(status, STATUS_SUCCESS, "custom code thread done");
+        GEN_CHECK(status, ==, STATUS_SUCCESS, "custom code thread done");
         NtClose(thread_handle);
     }
 
@@ -72,10 +72,10 @@ TEST_FUNC(PsTerminateSystemThread)
         (PVOID)&flag, FALSE
     );
     if (NT_SUCCESS(status)) {
-        GEN_CHECK(wait_thread(thread_handle), STATUS_SUCCESS, "thread finished");
-        GEN_CHECK(flag, 1, "work done before terminate");
+        GEN_CHECK(wait_thread(thread_handle), ==, STATUS_SUCCESS, "thread finished");
+        GEN_CHECK(flag, ==, 1, "work done before terminate");
         // If the code after PsTerminateSystemThread ran, flag would be 99
-        GEN_CHECK(flag != 99, TRUE, "post-terminate code did not run");
+        GEN_CHECK(flag, !=, 99, "post-terminate code did not run");
         NtClose(thread_handle);
     }
 
@@ -86,14 +86,14 @@ TEST_FUNC(PsTerminateSystemThread)
         handles[i] = NULL;
         status = PsCreateSystemThread(&handles[i], NULL,
             (PKSTART_ROUTINE)terminate_success_thread, NULL, FALSE);
-        GEN_CHECK(status, STATUS_SUCCESS, "created concurrent thread");
+        GEN_CHECK(status, ==, STATUS_SUCCESS, "created concurrent thread");
         if (!NT_SUCCESS(status)) {
             handles[i] = NULL;
         }
     }
     for (i = 0; i < 4; i++) {
         if (handles[i]) {
-            GEN_CHECK(wait_thread(handles[i]), STATUS_SUCCESS, "concurrent thread terminated");
+            GEN_CHECK(wait_thread(handles[i]), ==, STATUS_SUCCESS, "concurrent thread terminated");
             NtClose(handles[i]);
         }
     }

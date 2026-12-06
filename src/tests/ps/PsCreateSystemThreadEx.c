@@ -41,11 +41,11 @@ TEST_FUNC(PsCreateSystemThreadEx)
         FALSE,         // DebuggerThread
         (PKSYSTEM_ROUTINE)test_threadex_proc // SystemRoutine (required)
     );
-    GEN_CHECK(status, STATUS_SUCCESS, "thread created");
+    GEN_CHECK(status, ==, STATUS_SUCCESS, "thread created");
 
     if (NT_SUCCESS(status)) {
-        GEN_CHECK(wait_thread(thread_handle), STATUS_SUCCESS, "thread finished");
-        GEN_CHECK(threadex_ran, 1, "thread executed");
+        GEN_CHECK(wait_thread(thread_handle), ==, STATUS_SUCCESS, "thread finished");
+        GEN_CHECK(threadex_ran, ==, 1, "thread executed");
         NtClose(thread_handle);
     }
 

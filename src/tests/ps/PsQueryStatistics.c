@@ -12,9 +12,9 @@ TEST_FUNC(PsQueryStatistics)
     stats.Length = sizeof(stats);
 
     NTSTATUS status = PsQueryStatistics(&stats);
-    GEN_CHECK(status, STATUS_SUCCESS, "query stats");
+    GEN_CHECK(status, ==, STATUS_SUCCESS, "query stats");
     // Should have at least 1 thread (us)
-    GEN_CHECK(stats.ThreadCount >= 1, TRUE, "at least 1 thread");
+    GEN_CHECK(stats.ThreadCount, >=, 1, "at least 1 thread");
 
     TEST_END();
 }
