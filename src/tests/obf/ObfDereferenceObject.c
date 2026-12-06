@@ -12,12 +12,12 @@ TEST_FUNC(ObfDereferenceObject)
 
     HANDLE event_handle = NULL;
     NTSTATUS status = NtCreateEvent(&event_handle, NULL, NotificationEvent, FALSE);
-    GEN_CHECK(status, STATUS_SUCCESS, "create event");
+    GEN_CHECK(status, ==, STATUS_SUCCESS, "create event");
 
     if (NT_SUCCESS(status)) {
         PVOID object = NULL;
         status = ObReferenceObjectByHandle(event_handle, &ExEventObjectType, &object);
-        GEN_CHECK(status, STATUS_SUCCESS, "get object pointer");
+        GEN_CHECK(status, ==, STATUS_SUCCESS, "get object pointer");
 
         if (NT_SUCCESS(status) && object != NULL) {
             POBJECT_HEADER header = OBJECT_TO_OBJECT_HEADER(object);
@@ -27,17 +27,17 @@ TEST_FUNC(ObfDereferenceObject)
             ObfReferenceObject(object);
             ObfReferenceObject(object);
             LONG after_2refs = header->PointerCount;
-            GEN_CHECK(after_2refs, initial_count + 2, "2 refs added");
+            GEN_CHECK(after_2refs, ==, initial_count + 2, "2 refs added");
 
             // Dereference once
             ObfDereferenceObject(object);
             LONG after_1deref = header->PointerCount;
-            GEN_CHECK(after_1deref, initial_count + 1, "1 deref");
+            GEN_CHECK(after_1deref, ==, initial_count + 1, "1 deref");
 
             // Dereference again
             ObfDereferenceObject(object);
             LONG after_2deref = header->PointerCount;
-            GEN_CHECK(after_2deref, initial_count, "2 derefs back to initial");
+            GEN_CHECK(after_2deref, ==, initial_count, "2 derefs back to initial");
 
             // Balance the ObReferenceObjectByHandle reference
             ObfDereferenceObject(object);
