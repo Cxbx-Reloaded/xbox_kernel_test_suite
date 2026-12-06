@@ -22,10 +22,10 @@ TEST_FUNC(KfLowerIrql)
     KfLowerIrql(old_irql);
     KIRQL restored = KeGetCurrentIrql();
 
-    GEN_CHECK(old_irql, PASSIVE_LEVEL, "original was PASSIVE_LEVEL");
-    GEN_CHECK(at_dispatch, DISPATCH_LEVEL, "at DISPATCH_LEVEL");
-    GEN_CHECK(at_apc, APC_LEVEL, "lowered to APC_LEVEL");
-    GEN_CHECK(restored, PASSIVE_LEVEL, "lowered to PASSIVE_LEVEL");
+    GEN_CHECK(old_irql, ==, PASSIVE_LEVEL, "original was PASSIVE_LEVEL");
+    GEN_CHECK(at_dispatch, ==, DISPATCH_LEVEL, "at DISPATCH_LEVEL");
+    GEN_CHECK(at_apc, ==, APC_LEVEL, "lowered to APC_LEVEL");
+    GEN_CHECK(restored, ==, PASSIVE_LEVEL, "lowered to PASSIVE_LEVEL");
 
     TEST_END();
 }
