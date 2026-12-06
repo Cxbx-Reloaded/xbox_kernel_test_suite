@@ -31,8 +31,8 @@ TEST_FUNC(InterlockedCompareExchange)
     for (unsigned i = 0; i < ARRAY_SIZE(tests); i++) {
         LONG dest = tests[i].initial;
         LONG ret = InterlockedCompareExchange(&dest, tests[i].exchange, tests[i].comparand);
-        GEN_CHECK(ret, tests[i].expected_return, "return value");
-        GEN_CHECK(dest, tests[i].expected_dest, "destination");
+        GEN_CHECK(ret, ==, tests[i].expected_return, "return value");
+        GEN_CHECK(dest, ==, tests[i].expected_dest, "destination");
     }
 
     TEST_END();
@@ -58,8 +58,8 @@ TEST_FUNC(InterlockedDecrement)
     for (unsigned i = 0; i < ARRAY_SIZE(tests); i++) {
         LONG dest = tests[i].initial;
         LONG ret = InterlockedDecrement(&dest);
-        GEN_CHECK(ret, tests[i].expected_return, "return value");
-        GEN_CHECK(dest, tests[i].expected_return, "destination");
+        GEN_CHECK(ret, ==, tests[i].expected_return, "return value");
+        GEN_CHECK(dest, ==, tests[i].expected_return, "destination");
     }
 
     TEST_END();
@@ -85,8 +85,8 @@ TEST_FUNC(InterlockedIncrement)
     for (unsigned i = 0; i < ARRAY_SIZE(tests); i++) {
         LONG dest = tests[i].initial;
         LONG ret = InterlockedIncrement(&dest);
-        GEN_CHECK(ret, tests[i].expected_return, "return value");
-        GEN_CHECK(dest, tests[i].expected_return, "destination");
+        GEN_CHECK(ret, ==, tests[i].expected_return, "return value");
+        GEN_CHECK(dest, ==, tests[i].expected_return, "destination");
     }
 
     TEST_END();
@@ -112,8 +112,8 @@ TEST_FUNC(InterlockedExchange)
     for (unsigned i = 0; i < ARRAY_SIZE(tests); i++) {
         LONG dest = tests[i].initial;
         LONG ret = InterlockedExchange(&dest, tests[i].new_value);
-        GEN_CHECK(ret, tests[i].expected_return, "return value");
-        GEN_CHECK(dest, tests[i].new_value, "destination");
+        GEN_CHECK(ret, ==, tests[i].expected_return, "return value");
+        GEN_CHECK(dest, ==, tests[i].new_value, "destination");
     }
 
     TEST_END();
@@ -140,8 +140,8 @@ TEST_FUNC(InterlockedExchangeAdd)
     for (unsigned i = 0; i < ARRAY_SIZE(tests); i++) {
         LONG dest = tests[i].initial;
         LONG ret = InterlockedExchangeAdd(&dest, tests[i].addend);
-        GEN_CHECK(ret, tests[i].expected_return, "return value");
-        GEN_CHECK(dest, tests[i].expected_dest, "destination");
+        GEN_CHECK(ret, ==, tests[i].expected_return, "return value");
+        GEN_CHECK(dest, ==, tests[i].expected_dest, "destination");
     }
 
     TEST_END();
@@ -157,7 +157,7 @@ TEST_FUNC(InterlockedFlushSList)
 
     // Flushing an empty list should return NULL
     PSINGLE_LIST_ENTRY result = InterlockedFlushSList(&list_head);
-    GEN_CHECK(result, NULL, "flush empty list");
+    GEN_CHECK(result, ==, NULL, "flush empty list");
 
     // Push some entries then flush
     SLIST_ENTRY entry1, entry2, entry3;
@@ -167,11 +167,11 @@ TEST_FUNC(InterlockedFlushSList)
 
     // Flush should return pointer to first (most recently pushed) entry
     result = InterlockedFlushSList(&list_head);
-    GEN_CHECK(result, (PSINGLE_LIST_ENTRY)&entry3, "flush returns head");
+    GEN_CHECK(result, ==, (PSINGLE_LIST_ENTRY)&entry3, "flush returns head");
 
     // After flush, list should be empty
     result = InterlockedPopEntrySList(&list_head);
-    GEN_CHECK(result, NULL, "list empty after flush");
+    GEN_CHECK(result, ==, NULL, "list empty after flush");
 
     TEST_END();
 }
@@ -185,17 +185,17 @@ TEST_FUNC(InterlockedPopEntrySList)
 
     // Pop from empty list returns NULL
     PSINGLE_LIST_ENTRY result = InterlockedPopEntrySList(&list_head);
-    GEN_CHECK(result, NULL, "pop empty list");
+    GEN_CHECK(result, ==, NULL, "pop empty list");
 
     // Push one entry and pop it
     SLIST_ENTRY entry1;
     InterlockedPushEntrySList(&list_head, &entry1);
     result = InterlockedPopEntrySList(&list_head);
-    GEN_CHECK(result, (PSINGLE_LIST_ENTRY)&entry1, "pop single entry");
+    GEN_CHECK(result, ==, (PSINGLE_LIST_ENTRY)&entry1, "pop single entry");
 
     // List should now be empty again
     result = InterlockedPopEntrySList(&list_head);
-    GEN_CHECK(result, NULL, "pop after single removed");
+    GEN_CHECK(result, ==, NULL, "pop after single removed");
 
     // Push multiple, pop in LIFO order
     SLIST_ENTRY entry2, entry3;
@@ -204,11 +204,11 @@ TEST_FUNC(InterlockedPopEntrySList)
     InterlockedPushEntrySList(&list_head, &entry3);
 
     result = InterlockedPopEntrySList(&list_head);
-    GEN_CHECK(result, (PSINGLE_LIST_ENTRY)&entry3, "LIFO pop 1");
+    GEN_CHECK(result, ==, (PSINGLE_LIST_ENTRY)&entry3, "LIFO pop 1");
     result = InterlockedPopEntrySList(&list_head);
-    GEN_CHECK(result, (PSINGLE_LIST_ENTRY)&entry2, "LIFO pop 2");
+    GEN_CHECK(result, ==, (PSINGLE_LIST_ENTRY)&entry2, "LIFO pop 2");
     result = InterlockedPopEntrySList(&list_head);
-    GEN_CHECK(result, (PSINGLE_LIST_ENTRY)&entry1, "LIFO pop 3");
+    GEN_CHECK(result, ==, (PSINGLE_LIST_ENTRY)&entry1, "LIFO pop 3");
 
     TEST_END();
 }
@@ -224,23 +224,23 @@ TEST_FUNC(InterlockedPushEntrySList)
 
     // Push onto empty list returns NULL (previous head)
     PSINGLE_LIST_ENTRY result = InterlockedPushEntrySList(&list_head, &entry1);
-    GEN_CHECK(result, NULL, "push to empty list");
+    GEN_CHECK(result, ==, NULL, "push to empty list");
 
     // Push second entry returns previous head (entry1)
     result = InterlockedPushEntrySList(&list_head, &entry2);
-    GEN_CHECK(result, (PSINGLE_LIST_ENTRY)&entry1, "push returns prev head 1");
+    GEN_CHECK(result, ==, (PSINGLE_LIST_ENTRY)&entry1, "push returns prev head 1");
 
     // Push third entry returns previous head (entry2)
     result = InterlockedPushEntrySList(&list_head, &entry3);
-    GEN_CHECK(result, (PSINGLE_LIST_ENTRY)&entry2, "push returns prev head 2");
+    GEN_CHECK(result, ==, (PSINGLE_LIST_ENTRY)&entry2, "push returns prev head 2");
 
     // Verify LIFO order by popping
     result = InterlockedPopEntrySList(&list_head);
-    GEN_CHECK(result, (PSINGLE_LIST_ENTRY)&entry3, "verify LIFO 1");
+    GEN_CHECK(result, ==, (PSINGLE_LIST_ENTRY)&entry3, "verify LIFO 1");
     result = InterlockedPopEntrySList(&list_head);
-    GEN_CHECK(result, (PSINGLE_LIST_ENTRY)&entry2, "verify LIFO 2");
+    GEN_CHECK(result, ==, (PSINGLE_LIST_ENTRY)&entry2, "verify LIFO 2");
     result = InterlockedPopEntrySList(&list_head);
-    GEN_CHECK(result, (PSINGLE_LIST_ENTRY)&entry1, "verify LIFO 3");
+    GEN_CHECK(result, ==, (PSINGLE_LIST_ENTRY)&entry1, "verify LIFO 3");
 
     TEST_END();
 }
