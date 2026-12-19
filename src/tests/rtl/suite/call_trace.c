@@ -100,6 +100,12 @@ TEST_FUNC(RtlGetCallersAddress)
     TEST_END();
 }
 
+// Global rather than on the stack, so the walks cannot pick up copies of each other.
+#define WALK_COUNT 20
+static ULONG walk_callers[WALK_COUNT];
+static ULONG walk_stub_callers[WALK_COUNT];
+static ULONG walk_test_callers[WALK_COUNT];
+
 // stack calls to see how RtlWalkFrameChain work internally.
 static ULONG stub_RtlWalkFrameChain4of4(PVOID* Callers, ULONG Count)
 {
@@ -122,28 +128,73 @@ TEST_FUNC(RtlWalkFrameChain)
 {
     TEST_BEGIN();
 
-    ULONG count = 20;
-    ULONG callers[count];
-    memset(callers, 0, sizeof(callers));
+    // Walk from this function first; the walks below are compared with it.
+    memset(walk_callers, 0, sizeof(walk_callers));
+    ULONG total = RtlWalkFrameChain((PVOID*)walk_callers, WALK_COUNT, 0);
+    GEN_CHECK(total, !=, 0, "total");
+    for (ULONG i = 0; i < WALK_COUNT; i++) {
+        if (i < total) {
+            GEN_CHECK_ARRAY_DIRECT(walk_callers[i], !=, 0, "walk_callers", i);
+        }
+        else {
+            GEN_CHECK_ARRAY_DIRECT(walk_callers[i], ==, 0, "walk_callers", i);
+        }
+    }
 
-    ULONG total = stub_RtlWalkFrameChain1of4((PVOID*)callers, count);
+    // A count of zero returns zero and writes nothing.
+    memset(walk_test_callers, 0, sizeof(walk_test_callers));
+    ULONG total_zero = RtlWalkFrameChain((PVOID*)walk_test_callers, 0, 0);
+    GEN_CHECK(total_zero, ==, 0, "total_zero");
+    for (ULONG i = 0; i < WALK_COUNT; i++) {
+        GEN_CHECK_ARRAY_DIRECT(walk_test_callers[i], ==, 0, "walk_test_callers", i);
+    }
 
-    // Last time checked on hardware, there's total of 8 calls.
-    GEN_CHECK(total, ==, 8, "total");
+    memset(walk_stub_callers, 0, sizeof(walk_stub_callers));
+    ULONG total_stub = stub_RtlWalkFrameChain1of4((PVOID*)walk_stub_callers, WALK_COUNT);
+
+    // The walk goes on past this function up to the start of the thread, so its length depends
+    // on the callers of this test; from the stubs it must be exactly the four stub frames longer.
+    GEN_CHECK(total_stub, ==, total + 4, "total_stub");
 
     // We are checking for child calls in this function for verification.
-    GEN_CHECK_RANGE(callers[0], (ULONG)(PVOID)stub_RtlWalkFrameChain4of4, 0x50, "callers[0]");
-    GEN_CHECK_RANGE(callers[1], (ULONG)(PVOID)stub_RtlWalkFrameChain3of4, 0x30, "callers[1]");
-    GEN_CHECK_RANGE(callers[2], (ULONG)(PVOID)stub_RtlWalkFrameChain2of4, 0x30, "callers[2]");
-    GEN_CHECK_RANGE(callers[3], (ULONG)(PVOID)stub_RtlWalkFrameChain1of4, 0x30, "callers[3]");
+    GEN_CHECK_RANGE(walk_stub_callers[0], (ULONG)(PVOID)stub_RtlWalkFrameChain4of4, 0x50, "walk_stub_callers[0]");
+    GEN_CHECK_RANGE(walk_stub_callers[1], (ULONG)(PVOID)stub_RtlWalkFrameChain3of4, 0x30, "walk_stub_callers[1]");
+    GEN_CHECK_RANGE(walk_stub_callers[2], (ULONG)(PVOID)stub_RtlWalkFrameChain2of4, 0x30, "walk_stub_callers[2]");
+    GEN_CHECK_RANGE(walk_stub_callers[3], (ULONG)(PVOID)stub_RtlWalkFrameChain1of4, 0x30, "walk_stub_callers[3]");
 
-    // We don't check test_RtlWalkFrameChain as it can change at any time.
+    // We don't check test_RtlWalkFrameChain as it can change at any time, but past it
+    // both walks must see the same frames.
+    for (ULONG i = 1; i < total && i + 4 < WALK_COUNT; i++) {
+        GEN_CHECK_ARRAY_DIRECT(walk_stub_callers[i + 4], ==, walk_callers[i], "walk_stub_callers", i + 4);
+    }
+
+    // A count smaller than the depth returns that count and writes only that many frames.
+    ULONG count_short = 3;
+    memset(walk_test_callers, 0, sizeof(walk_test_callers));
+    ULONG total_short = stub_RtlWalkFrameChain1of4((PVOID*)walk_test_callers, count_short);
+    GEN_CHECK(total_short, ==, count_short, "total_short");
+    for (ULONG i = 0; i < WALK_COUNT; i++) {
+        if (i < count_short) {
+            GEN_CHECK_ARRAY_DIRECT(walk_test_callers[i], ==, walk_stub_callers[i], "walk_test_callers", i);
+        }
+        else {
+            GEN_CHECK_ARRAY_DIRECT(walk_test_callers[i], ==, 0, "walk_test_callers", i);
+        }
+    }
+
+    // Flags 1 walks the same frames as flags 0.
+    memset(walk_test_callers, 0, sizeof(walk_test_callers));
+    ULONG total_flags = RtlWalkFrameChain((PVOID*)walk_test_callers, WALK_COUNT, 1);
+    GEN_CHECK(total_flags, ==, total, "total_flags");
+    for (ULONG i = 1; i < total; i++) {
+        GEN_CHECK_ARRAY_DIRECT(walk_test_callers[i], ==, walk_callers[i], "walk_test_callers", i);
+    }
 
     // Output any remaining parent calls occur from the stack.
     // We do not make any parent calls address verification as they can change at any time.
     if (TEST_IS_FAILED) {
-        for (ULONG i = 4; i < total; i++) {
-            print("  DEBUG: callers[%u] = 0x%08x", i, callers[i]);
+        for (ULONG i = 4; i < total_stub; i++) {
+            print("  DEBUG: walk_stub_callers[%u] = 0x%08x", i, walk_stub_callers[i]);
         }
     }
 
