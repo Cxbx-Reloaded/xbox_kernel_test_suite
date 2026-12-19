@@ -7,14 +7,18 @@ TEST_FUNC(AvGetSavedDataAddress)
 {
     TEST_BEGIN();
 
-    // FIXME this test is broken - We shouldn't pass NULL to AvSetSavedDataAddress. This is just an hack to avoid a system crash.
+    // The address at start depends on how the console booted (the boot animation leaves one),
+    // so it is only reported, then restored at the end.
+    PVOID original = AvGetSavedDataAddress();
+    print("  saved data address at start = 0x%08X", (ULONG)original);
 
-    PVOID address_old = AvGetSavedDataAddress();
+    // Get returns what set stored.
+    DWORD dummy_data = 0xABCDEF01;
+    AvSetSavedDataAddress(&dummy_data);
+    GEN_CHECK(AvGetSavedDataAddress(), ==, (PVOID)&dummy_data, "get matches set");
 
-    AvSetSavedDataAddress(NULL);
-    GEN_CHECK(AvGetSavedDataAddress(), ==, NULL, "SavedDataAddress");
-
-    AvSetSavedDataAddress(address_old);
+    AvSetSavedDataAddress(original);
+    GEN_CHECK(AvGetSavedDataAddress(), ==, original, "restored");
 
     TEST_END();
 }
