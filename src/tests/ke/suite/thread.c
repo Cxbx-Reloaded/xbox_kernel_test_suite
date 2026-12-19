@@ -9,8 +9,6 @@
 #include "util/exception.h"
 #include "assertions/defines.h"
 
-#include "util/nxdk_patch.h" // TODO: Remove this line once STATUS_SUSPEND_COUNT_EXCEEDED is upstream.
-
 typedef struct {
     BOOL terminate;
     ULONG counter;
