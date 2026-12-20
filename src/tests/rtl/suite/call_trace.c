@@ -156,8 +156,10 @@ TEST_FUNC(RtlWalkFrameChain)
     ULONG total_stub = stub_RtlWalkFrameChain1of4((PVOID*)walk_stub_callers, WALK_COUNT);
 
     // The walk goes on past this function up to the start of the thread, so its length depends
-    // on the callers of this test; from the stubs it must be exactly the four stub frames longer.
-    GEN_CHECK(total_stub, ==, total + 4, "total_stub");
+    // on the callers of this test; from the stubs it must be exactly the four stub frames longer,
+    // unless that reaches the WALK_COUNT cap.
+    ULONG expected_stub = (total + 4 < WALK_COUNT) ? total + 4 : WALK_COUNT;
+    GEN_CHECK(total_stub, ==, expected_stub, "total_stub");
 
     // We are checking for child calls in this function for verification.
     GEN_CHECK_RANGE(walk_stub_callers[0], (ULONG)(PVOID)stub_RtlWalkFrameChain4of4, 0x50, "walk_stub_callers[0]");
