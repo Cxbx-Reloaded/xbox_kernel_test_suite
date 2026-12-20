@@ -19,7 +19,6 @@ TEST_FUNC(PsThreadObjectType)
 
     test_passed &= assert_object_type(&PsThreadObjectType, 'erhT', FALSE, FALSE, FALSE, TEST_GET_API_NAME);
     HANDLE thread_handle = CreateThread(NULL, 0, dummy_thread, NULL, 0, NULL);
-    // CreateThread returns NULL (not INVALID_HANDLE_VALUE) on failure.
     GEN_CHECK(thread_handle, !=, NULL, "thread_handle");
     if (thread_handle != NULL) {
         test_passed &= assert_object_header_type(&PsThreadObjectType, thread_handle);
