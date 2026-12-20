@@ -134,6 +134,9 @@ TEST_FUNC(RtlWalkFrameChain)
     memset(walk_callers, 0, sizeof(walk_callers));
     ULONG total = RtlWalkFrameChain((PVOID*)walk_callers, WALK_COUNT, 0/*Flags parameter is unused*/);
     GEN_CHECK(total, !=, 0, "total");
+    // The walk stops at the start of the thread, a few frames up (6 on retail hardware). It must leave
+    // room for the four stub frames of Test #3; a walk that runs on to the buffer end is a kernel flaw.
+    GEN_CHECK(total, <=, WALK_COUNT - 4, "total");
     for (ULONG i = 0; i < WALK_COUNT; i++) {
         if (i < total) {
             GEN_CHECK_ARRAY_DIRECT(walk_callers[i], !=, 0, "walk_callers", i);
@@ -156,10 +159,8 @@ TEST_FUNC(RtlWalkFrameChain)
     ULONG total_stub = stub_RtlWalkFrameChain1of4((PVOID*)walk_stub_callers, WALK_COUNT);
 
     // The walk goes on past this function up to the start of the thread, so its length depends
-    // on the callers of this test; from the stubs it must be exactly the four stub frames longer,
-    // unless that reaches the WALK_COUNT cap.
-    ULONG expected_stub = (total + 4 < WALK_COUNT) ? total + 4 : WALK_COUNT;
-    GEN_CHECK(total_stub, ==, expected_stub, "total_stub");
+    // on the callers of this test; from the stubs it must be exactly the four stub frames longer.
+    GEN_CHECK(total_stub, ==, total + 4, "total_stub");
 
     // We are checking for child calls in this function for verification.
     GEN_CHECK_RANGE(walk_stub_callers[0], (ULONG)(PVOID)stub_RtlWalkFrameChain4of4, 0x50, "walk_stub_callers[0]");
