@@ -106,7 +106,7 @@ TEST_FUNC(HalReadWritePCISpace)
                 }
                 ULONG class_rev = read_pci_dword(bus, slot, PCI_CFG_CLASS_REVISION);
                 if (!expected) {
-                    print("  ERROR: unexpected function %u:%02X.%u, id = 0x%08X, class/revision = 0x%08X",
+                    print("  ERROR(line %d): unexpected function %u:%02X.%u, id = 0x%08X, class/revision = 0x%08X", __LINE__,
                           bus, device, function, id, class_rev);
                     TEST_FAILED();
                 }
