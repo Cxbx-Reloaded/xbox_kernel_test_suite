@@ -5,11 +5,11 @@
 #include "util/output.h"
 #include "util/misc.h"
 
-// Notes about this function: The official kernel allocates 0x440 bytes for the CONTEXT structure.
-// That does not match with any other implementation of CONTEXT that I have been able to find.
-// RtlCaptureContext does not touch the ContextFlags or Floating point save fields of the CONTEXT
-// structure.
-TEST_FUNC(RtlCaptureContext)
+// Notes about this function: RtlCaptureContext does not touch the ContextFlags or Floating point
+// save fields of the CONTEXT structure. It takes Ebp, Eip and Esp from its caller's EBP frame, so
+// this test function must not be inlined and must keep its frame pointer: noinline here, and
+// -fno-omit-frame-pointer for this file in the Makefile.
+__attribute__((noinline)) TEST_FUNC(RtlCaptureContext)
 {
     TEST_BEGIN();
 
