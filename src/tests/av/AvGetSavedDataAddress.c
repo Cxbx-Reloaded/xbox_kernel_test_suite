@@ -17,7 +17,7 @@ TEST_FUNC(AvGetSavedDataAddress)
     // Get returns what set stored.
     DWORD dummy_data = 0xABCDEF01;
     AvSetSavedDataAddress(&dummy_data);
-    GEN_CHECK(AvGetSavedDataAddress(), ==, (PVOID)&dummy_data, "get matches set");
+    GEN_CHECK(AvGetSavedDataAddress(), ==, (PVOID)&dummy_data, "dummy_data_address");
 
     AvSetSavedDataAddress(original);
     GEN_CHECK(AvGetSavedDataAddress(), ==, original, "restored");
