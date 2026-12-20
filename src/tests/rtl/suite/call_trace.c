@@ -100,6 +100,12 @@ TEST_FUNC(RtlGetCallersAddress)
     TEST_END();
 }
 
+// Global rather than on the stack, so the walks cannot pick up copies of each other.
+#define WALK_COUNT 20
+static ULONG walk_callers[WALK_COUNT];
+static ULONG walk_stub_callers[WALK_COUNT];
+static ULONG walk_test_callers[WALK_COUNT]; // reused by tests #2, #4 and #5
+
 // stack calls to see how RtlWalkFrameChain work internally.
 static ULONG stub_RtlWalkFrameChain4of4(PVOID* Callers, ULONG Count)
 {
@@ -122,29 +128,75 @@ TEST_FUNC(RtlWalkFrameChain)
 {
     TEST_BEGIN();
 
-    ULONG count = 20;
-    ULONG callers[count];
-    memset(callers, 0, sizeof(callers));
+    // NOTE: the Flags parameter is unused; the kernel walks the same frames whatever its value (see Test #5).
 
-    ULONG total = stub_RtlWalkFrameChain1of4((PVOID*)callers, count);
+    // Test #1: walk from this function first; the walks below are compared with it.
+    memset(walk_callers, 0, sizeof(walk_callers));
+    ULONG total = RtlWalkFrameChain((PVOID*)walk_callers, WALK_COUNT, 0/*Flags parameter is unused*/);
+    GEN_CHECK(total, !=, 0, "total");
+    // The walk stops at the start of the thread, a few frames up (6 on retail hardware). It must leave
+    // room for the four stub frames of Test #3; a walk that runs on to the buffer end is a kernel flaw.
+    GEN_CHECK(total, <=, WALK_COUNT - 4, "total");
+    for (ULONG i = 0; i < WALK_COUNT; i++) {
+        if (i < total) {
+            GEN_CHECK_ARRAY_DIRECT(walk_callers[i], !=, 0, "walk_callers", i);
+        }
+        else {
+            GEN_CHECK_ARRAY_DIRECT(walk_callers[i], ==, 0, "walk_callers", i);
+        }
+    }
 
-    // Last time checked on hardware, there's total of 8 calls.
-    GEN_CHECK(total, ==, 8, "total");
+    // Test #2: a count of zero returns zero and writes nothing.
+    memset(walk_test_callers, 0, sizeof(walk_test_callers));
+    ULONG total_zero = RtlWalkFrameChain((PVOID*)walk_test_callers, 0, 0/*Flags parameter is unused*/);
+    GEN_CHECK(total_zero, ==, 0, "total_zero");
+    for (ULONG i = 0; i < WALK_COUNT; i++) {
+        GEN_CHECK_ARRAY_DIRECT(walk_test_callers[i], ==, 0, "walk_zero_callers", i);
+    }
+
+    // Test #3: walk through four stub calls.
+    memset(walk_stub_callers, 0, sizeof(walk_stub_callers));
+    ULONG total_stub = stub_RtlWalkFrameChain1of4((PVOID*)walk_stub_callers, WALK_COUNT);
+
+    // The walk goes on past this function up to the start of the thread, so its length depends
+    // on the callers of this test; from the stubs it must be exactly the four stub frames longer.
+    GEN_CHECK(total_stub, ==, total + 4, "total_stub");
 
     // We are checking for child calls in this function for verification.
-    GEN_CHECK_RANGE(callers[0], (ULONG)(PVOID)stub_RtlWalkFrameChain4of4, 0x50, "callers[0]");
-    GEN_CHECK_RANGE(callers[1], (ULONG)(PVOID)stub_RtlWalkFrameChain3of4, 0x30, "callers[1]");
-    GEN_CHECK_RANGE(callers[2], (ULONG)(PVOID)stub_RtlWalkFrameChain2of4, 0x30, "callers[2]");
-    GEN_CHECK_RANGE(callers[3], (ULONG)(PVOID)stub_RtlWalkFrameChain1of4, 0x30, "callers[3]");
+    GEN_CHECK_RANGE(walk_stub_callers[0], (ULONG)(PVOID)stub_RtlWalkFrameChain4of4, 0x50, "walk_stub_callers[0]");
+    GEN_CHECK_RANGE(walk_stub_callers[1], (ULONG)(PVOID)stub_RtlWalkFrameChain3of4, 0x30, "walk_stub_callers[1]");
+    GEN_CHECK_RANGE(walk_stub_callers[2], (ULONG)(PVOID)stub_RtlWalkFrameChain2of4, 0x30, "walk_stub_callers[2]");
+    GEN_CHECK_RANGE(walk_stub_callers[3], (ULONG)(PVOID)stub_RtlWalkFrameChain1of4, 0x30, "walk_stub_callers[3]");
 
-    // We don't check test_RtlWalkFrameChain as it can change at any time.
+    // We don't check test_RtlWalkFrameChain as it can change at any time, but past it
+    // both walks must see the same frames.
+    for (ULONG i = 1; i < total && i + 4 < WALK_COUNT; i++) {
+        GEN_CHECK_ARRAY_DIRECT(walk_stub_callers[i + 4], ==, walk_callers[i], "walk_stub_callers", i + 4);
+    }
 
-    // Output any remaining parent calls occur from the stack.
-    // We do not make any parent calls address verification as they can change at any time.
-    if (TEST_IS_FAILED) {
-        for (ULONG i = 4; i < total; i++) {
-            print("  DEBUG: callers[%u] = 0x%08x", i, callers[i]);
+    // Test #4: a count smaller than the depth returns that count and writes only that many frames.
+    ULONG count_short = 3;
+    memset(walk_test_callers, 0, sizeof(walk_test_callers));
+    ULONG total_short = stub_RtlWalkFrameChain1of4((PVOID*)walk_test_callers, count_short);
+    GEN_CHECK(total_short, ==, count_short, "total_short");
+    for (ULONG i = 0; i < WALK_COUNT; i++) {
+        if (i < count_short) {
+            GEN_CHECK_ARRAY_DIRECT(walk_test_callers[i], ==, walk_stub_callers[i], "walk_stub_short_callers", i);
         }
+        else {
+            GEN_CHECK_ARRAY_DIRECT(walk_test_callers[i], ==, 0, "walk_stub_short_callers", i);
+        }
+    }
+
+    // Test #5: flags 1 walks the same frames as flags 0.
+    // On NT, Flags = 1 asks RtlWalkFrameChain to walk the user-mode stack instead of the kernel
+    // stack. The Xbox kernel has no user mode and ignores Flags: with 1 it walks the same frames
+    // as with 0. This is the only check that shows it.
+    memset(walk_test_callers, 0, sizeof(walk_test_callers));
+    ULONG total_flags = RtlWalkFrameChain((PVOID*)walk_test_callers, WALK_COUNT, 1);
+    GEN_CHECK(total_flags, ==, total, "total_flags");
+    for (ULONG i = 1; i < total; i++) {
+        GEN_CHECK_ARRAY_DIRECT(walk_test_callers[i], ==, walk_callers[i], "walk_flags_callers", i);
     }
 
     TEST_END();
