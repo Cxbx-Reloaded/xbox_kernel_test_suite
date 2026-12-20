@@ -126,8 +126,9 @@ static ULONG stub_RtlWalkFrameChain1of4(PVOID* Callers, ULONG Count)
 
 TEST_FUNC(RtlWalkFrameChain)
 {
-    /* Flags parameter is unused: the kernel walks the same frames whatever its value (see Test #5). */
     TEST_BEGIN();
+
+    // NOTE: the Flags parameter is unused; the kernel walks the same frames whatever its value (see Test #5).
 
     // Test #1: walk from this function first; the walks below are compared with it.
     memset(walk_callers, 0, sizeof(walk_callers));
