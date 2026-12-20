@@ -8,9 +8,11 @@ TEST_FUNC(AvGetSavedDataAddress)
     TEST_BEGIN();
 
     // The address at start depends on how the console booted (the boot animation leaves one),
-    // so it is only reported, then restored at the end.
+    // so it is only reported (in verbose mode), then restored at the end.
     PVOID original = AvGetSavedDataAddress();
-    print("  saved data address at start = 0x%08X", (ULONG)original);
+    if (TEST_VERBOSE) {
+        print("  saved data address at start = 0x%08X", (ULONG)original);
+    }
 
     // Get returns what set stored.
     DWORD dummy_data = 0xABCDEF01;
