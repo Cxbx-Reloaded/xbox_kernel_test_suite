@@ -10,4 +10,7 @@ NXDK_CFLAGS := -I$(CURDIR)/src -DGIT_VERSION=\"$(GIT_VERSION)\"
 NXDK_CXXFLAGS := -I$(CURDIR)/src -DGIT_VERSION=\"$(GIT_VERSION)\"
 NXDK_CXX := y
 
+# RtlCaptureContext reads its caller's EBP frame, so its test keeps the frame pointer.
+src/tests/rtl/RtlCaptureContext.obj: CFLAGS += -fno-omit-frame-pointer
+
 include $(NXDK_DIR)/Makefile
