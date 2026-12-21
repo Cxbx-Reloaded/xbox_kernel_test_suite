@@ -7,33 +7,56 @@ TEST_FUNC(KfRaiseIrql)
 {
     TEST_BEGIN();
 
-    // Should start at PASSIVE_LEVEL
-    KIRQL current = KeGetCurrentIrql();
-    GEN_CHECK(current, ==, PASSIVE_LEVEL, "initial PASSIVE_LEVEL");
+    // NOTE: values are recorded while raised and only checked after returning to PASSIVE_LEVEL,
+    // since printing writes the log file.
 
-    // Values are recorded while raised and only checked (printed) after
-    // returning to PASSIVE_LEVEL: printing writes the log file.
+    KIRQL start = KeGetCurrentIrql();
+    GEN_CHECK(start, ==, PASSIVE_LEVEL, "start");
 
-    // Raise from PASSIVE to APC_LEVEL
-    KIRQL old_irql = KfRaiseIrql(APC_LEVEL);
-    KIRQL at_apc = KeGetCurrentIrql();
+    // Test 1: raising one level at a time from PASSIVE_LEVEL up to HIGH_LEVEL returns the previous
+    // level and makes the new one current. Lowering one level at a time goes back down the same way.
+    KIRQL raise_old[HIGH_LEVEL + 1];
+    KIRQL raise_now[HIGH_LEVEL + 1];
+    KIRQL lower_now[HIGH_LEVEL + 1];
+    for (KIRQL irql = APC_LEVEL; irql <= HIGH_LEVEL; irql++) {
+        raise_old[irql] = KfRaiseIrql(irql);
+        raise_now[irql] = KeGetCurrentIrql();
+    }
+    for (KIRQL irql = HIGH_LEVEL; irql > PASSIVE_LEVEL; irql--) {
+        KfLowerIrql(irql - 1);
+        lower_now[irql - 1] = KeGetCurrentIrql();
+    }
+    ULONG bad_steps = 0;
+    for (KIRQL irql = APC_LEVEL; irql <= HIGH_LEVEL; irql++) {
+        if (raise_old[irql] != irql - 1 || raise_now[irql] != irql || lower_now[irql - 1] != irql - 1) {
+            print("  step %u: raise returned %u, then current %u; lower to %u gave %u",
+                  irql, raise_old[irql], raise_now[irql], irql - 1, lower_now[irql - 1]);
+            bad_steps++;
+        }
+    }
+    GEN_CHECK(bad_steps, ==, 0, "bad_steps");
 
-    // Raise from APC to DISPATCH_LEVEL
-    KIRQL old_irql2 = KfRaiseIrql(DISPATCH_LEVEL);
-    KIRQL at_dispatch = KeGetCurrentIrql();
-
-    // Restore back down
-    KfLowerIrql(old_irql2);
-    KIRQL lowered_apc = KeGetCurrentIrql();
+    // Test 2: raising to the current level returns that level and changes nothing, at PASSIVE_LEVEL
+    // and at DISPATCH_LEVEL.
+    KIRQL same_passive_old = KfRaiseIrql(PASSIVE_LEVEL);
+    KIRQL same_passive_now = KeGetCurrentIrql();
+    KIRQL old_irql = KfRaiseIrql(DISPATCH_LEVEL);
+    KIRQL same_dispatch_old = KfRaiseIrql(DISPATCH_LEVEL);
+    KIRQL same_dispatch_now = KeGetCurrentIrql();
     KfLowerIrql(old_irql);
-    KIRQL lowered_passive = KeGetCurrentIrql();
+    GEN_CHECK(same_passive_old, ==, PASSIVE_LEVEL, "same_passive_old");
+    GEN_CHECK(same_passive_now, ==, PASSIVE_LEVEL, "same_passive_now");
+    GEN_CHECK(same_dispatch_old, ==, DISPATCH_LEVEL, "same_dispatch_old");
+    GEN_CHECK(same_dispatch_now, ==, DISPATCH_LEVEL, "same_dispatch_now");
 
-    GEN_CHECK(old_irql, ==, PASSIVE_LEVEL, "old irql from PASSIVE");
-    GEN_CHECK(at_apc, ==, APC_LEVEL, "raised to APC_LEVEL");
-    GEN_CHECK(old_irql2, ==, APC_LEVEL, "old irql from APC");
-    GEN_CHECK(at_dispatch, ==, DISPATCH_LEVEL, "raised to DISPATCH_LEVEL");
-    GEN_CHECK(lowered_apc, ==, APC_LEVEL, "lowered to APC_LEVEL");
-    GEN_CHECK(lowered_passive, ==, PASSIVE_LEVEL, "lowered to PASSIVE_LEVEL");
+    // Test 3: a jump from PASSIVE_LEVEL straight to HIGH_LEVEL and back.
+    KIRQL jump_old = KfRaiseIrql(HIGH_LEVEL);
+    KIRQL jump_now = KeGetCurrentIrql();
+    KfLowerIrql(jump_old);
+    KIRQL jump_back = KeGetCurrentIrql();
+    GEN_CHECK(jump_old, ==, PASSIVE_LEVEL, "jump_old");
+    GEN_CHECK(jump_now, ==, HIGH_LEVEL, "jump_now");
+    GEN_CHECK(jump_back, ==, PASSIVE_LEVEL, "jump_back");
 
     TEST_END();
 }
