@@ -93,7 +93,8 @@ TEST_FUNC(HalReadWritePCISpace)
     // is reported with its location, ID and class/revision. Verbose runs list every function found.
     // The scan follows the PCI rules: functions 1-7 only on a multi-function device, and on bus 1
     // only device 0, as the NV2A answers at every device number there. Functions 1 and 2 of the host
-    // bridge are skipped: reading them freezes a retail console.
+    // bridge are skipped: reading them freezes a retail console. ReactOS's Xbox HAL skips the same
+    // slots, see HalpXboxBlacklistedPCISlot in hal/halx86/legacy/bus/pcibus.c.
     for (ULONG bus = 0; bus < PCI_BUS_COUNT; bus++) {
         ULONG device_count = (bus == nv2a_bus) ? 1 : PCI_DEVICE_COUNT;
         for (ULONG device = 0; device < device_count; device++) {
