@@ -115,14 +115,13 @@ TEST_FUNC(HalReadWritePCISpace)
                     expected |= (pci_devices[i].bus == bus && pci_devices[i].slot == slot);
                 }
                 ULONG class_rev = read_pci_dword(bus, slot, PCI_CFG_CLASS_REVISION);
-                if (!expected) {
-                    print("  ERROR(line %d): unexpected function %u:%02X.%u, id = 0x%08X, class/revision = 0x%08X", __LINE__,
-                          bus, device, function, id, class_rev);
-                    TEST_FAILED();
-                }
-                else if (TEST_VERBOSE) {
+                if (TEST_VERBOSE) {
                     print("  INFO: %u:%02X.%u id = 0x%08X, class/revision = 0x%08X",
                           bus, device, function, id, class_rev);
+                }
+                // A function missing from pci_devices fails with its vendor/device ID.
+                if (!expected) {
+                    GEN_CHECK(id, ==, PCI_NO_DEVICE, "unexpected_function_id");
                 }
             }
         }
