@@ -26,15 +26,11 @@ TEST_FUNC(KfRaiseIrql)
         KfLowerIrql(irql - 1);
         lower_now[irql - 1] = KeGetCurrentIrql();
     }
-    ULONG bad_steps = 0;
     for (KIRQL irql = APC_LEVEL; irql <= HIGH_LEVEL; irql++) {
-        if (raise_old[irql] != irql - 1 || raise_now[irql] != irql || lower_now[irql - 1] != irql - 1) {
-            print("  step %u: raise returned %u, then current %u; lower to %u gave %u",
-                  irql, raise_old[irql], raise_now[irql], irql - 1, lower_now[irql - 1]);
-            bad_steps++;
-        }
+        GEN_CHECK_ARRAY_DIRECT(raise_old[irql], ==, irql - 1, "raise_old", irql);
+        GEN_CHECK_ARRAY_DIRECT(raise_now[irql], ==, irql, "raise_now", irql);
+        GEN_CHECK_ARRAY_DIRECT(lower_now[irql - 1], ==, irql - 1, "lower_now", irql - 1);
     }
-    GEN_CHECK(bad_steps, ==, 0, "bad_steps");
 
     // Test 2: raising to the current level returns that level and changes nothing, at PASSIVE_LEVEL
     // and at DISPATCH_LEVEL.

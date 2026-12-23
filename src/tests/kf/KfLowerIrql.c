@@ -63,31 +63,31 @@ TEST_FUNC(KfLowerIrql)
     KIRQL irql_at_apc = KeGetCurrentIrql();
     KfLowerIrql(old_irql);
     KIRQL irql_at_passive = KeGetCurrentIrql();
-    GEN_CHECK(old_irql, ==, PASSIVE_LEVEL, "1:old_irql");
-    GEN_CHECK(dpc_inserted, ==, TRUE, "1:dpc_inserted");
-    GEN_CHECK(apc_inserted, ==, TRUE, "1:apc_inserted");
-    GEN_CHECK(count_at_dispatch, ==, 0, "1:delivered_at_dispatch");
-    GEN_CHECK(irql_at_dispatch, ==, DISPATCH_LEVEL, "1:irql_at_dispatch");
-    GEN_CHECK(dpc_order_at_apc, ==, 1, "1:dpc_order_at_apc");
-    GEN_CHECK(apc_order_at_apc, ==, 0, "1:apc_order_at_apc");
-    GEN_CHECK(irql_at_apc, ==, APC_LEVEL, "1:irql_at_apc");
-    GEN_CHECK(apc_order, ==, 2, "1:apc_order_at_passive");
-    GEN_CHECK(irql_at_passive, ==, PASSIVE_LEVEL, "1:irql_at_passive");
-    GEN_CHECK(dpc_irql, ==, DISPATCH_LEVEL, "1:dpc_irql");
-    GEN_CHECK(apc_irql, ==, APC_LEVEL, "1:apc_irql");
+    GEN_CHECK(old_irql, ==, PASSIVE_LEVEL, "old_irql");
+    GEN_CHECK(dpc_inserted, ==, TRUE, "dpc_inserted");
+    GEN_CHECK(apc_inserted, ==, TRUE, "apc_inserted");
+    GEN_CHECK(count_at_dispatch, ==, 0, "delivered_at_dispatch");
+    GEN_CHECK(irql_at_dispatch, ==, DISPATCH_LEVEL, "irql_at_dispatch");
+    GEN_CHECK(dpc_order_at_apc, ==, 1, "dpc_order_at_apc");
+    GEN_CHECK(apc_order_at_apc, ==, 0, "apc_order_at_apc");
+    GEN_CHECK(irql_at_apc, ==, APC_LEVEL, "irql_at_apc");
+    GEN_CHECK(apc_order, ==, 2, "apc_order_at_passive");
+    GEN_CHECK(irql_at_passive, ==, PASSIVE_LEVEL, "irql_at_passive");
+    GEN_CHECK(dpc_irql, ==, DISPATCH_LEVEL, "dpc_irql");
+    GEN_CHECK(apc_irql, ==, APC_LEVEL, "apc_irql");
 
     // Test 2: lowering straight from HIGH_LEVEL to PASSIVE_LEVEL delivers both, the DPC first.
     old_irql = queue_dpc_and_apc(&dpc_inserted, &apc_inserted);
     KfRaiseIrql(HIGH_LEVEL);
     KfLowerIrql(old_irql);
     KIRQL irql_after_jump = KeGetCurrentIrql();
-    GEN_CHECK(dpc_inserted, ==, TRUE, "2:dpc_inserted");
-    GEN_CHECK(apc_inserted, ==, TRUE, "2:apc_inserted");
-    GEN_CHECK(dpc_order, ==, 1, "2:dpc_order");
-    GEN_CHECK(apc_order, ==, 2, "2:apc_order");
-    GEN_CHECK(irql_after_jump, ==, PASSIVE_LEVEL, "2:irql_after_jump");
-    GEN_CHECK(dpc_irql, ==, DISPATCH_LEVEL, "2:dpc_irql");
-    GEN_CHECK(apc_irql, ==, APC_LEVEL, "2:apc_irql");
+    GEN_CHECK(dpc_inserted, ==, TRUE, "jump_dpc_inserted");
+    GEN_CHECK(apc_inserted, ==, TRUE, "jump_apc_inserted");
+    GEN_CHECK(dpc_order, ==, 1, "jump_dpc_order");
+    GEN_CHECK(apc_order, ==, 2, "jump_apc_order");
+    GEN_CHECK(irql_after_jump, ==, PASSIVE_LEVEL, "irql_after_jump");
+    GEN_CHECK(dpc_irql, ==, DISPATCH_LEVEL, "jump_dpc_irql");
+    GEN_CHECK(apc_irql, ==, APC_LEVEL, "jump_apc_irql");
 
     TEST_END();
 }
