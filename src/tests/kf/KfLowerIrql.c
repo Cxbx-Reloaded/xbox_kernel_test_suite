@@ -12,6 +12,9 @@ static volatile ULONG apc_order;
 static volatile KIRQL dpc_irql;
 static volatile KIRQL apc_irql;
 
+// Marks "no KfRaiseIrql call" in raise_to, and "routine did not run" in the recorded IRQLs.
+#define IRQL_NONE (KIRQL)-1
+
 static VOID NTAPI dpc_routine(PKDPC Dpc, PVOID DeferredContext, PVOID SystemArgument1, PVOID SystemArgument2)
 {
     (void)Dpc; (void)DeferredContext; (void)SystemArgument1; (void)SystemArgument2;
@@ -27,67 +30,99 @@ static VOID NTAPI apc_routine(PKAPC Apc, PKNORMAL_ROUTINE* NormalRoutine, PVOID*
     apc_order = ++delivery_count;
 }
 
-// Raises to DISPATCH_LEVEL and queues a DPC and a kernel APC to the current thread, neither of
-// which can be delivered at that level.
-static KIRQL queue_dpc_and_apc(BOOLEAN* dpc_inserted, BOOLEAN* apc_inserted)
-{
-    delivery_count = dpc_order = apc_order = 0;
-    dpc_irql = apc_irql = 0xFF;
-    KeInitializeDpc(&dpc, dpc_routine, NULL);
-    KeInitializeApc(&apc, KeGetCurrentThread(), apc_routine, NULL, NULL, KernelMode, NULL);
-    KIRQL old_irql = KfRaiseIrql(DISPATCH_LEVEL);
-    *dpc_inserted = KeInsertQueueDpc(&dpc, NULL, NULL);
-    *apc_inserted = KeInsertQueueApc(&apc, NULL, NULL, IO_NO_INCREMENT);
-    return old_irql;
-}
+typedef struct {
+    KIRQL expect_entry_irql;      // IRQL the previous test left behind
+    KIRQL raise_to;               // IRQL_NONE: no KfRaiseIrql call
+    KIRQL lower_to;
+    ULONG expect_before_lower;    // routines that ran before KfLowerIrql (while queueing)
+    ULONG expect_dpc_order;       // 0: the DPC did not run
+    ULONG expect_apc_order;       // 0: the APC did not run
+    KIRQL expect_irql;            // IRQL right after KfLowerIrql
+    // Filled in by the test.
+    KIRQL entry_irql;
+    ULONG before_lower;
+    ULONG dpc_order;
+    ULONG apc_order;
+    KIRQL dpc_irql;
+    KIRQL apc_irql;
+    KIRQL irql;
+} lower_test_t;
+
+// Each test queues the DPC and the APC (a no-op while still queued), then lowers. Tests run in
+// order: the ones without a raise start from the IRQL the previous test left behind, which
+// expect_entry_irql makes explicit. Below DISPATCH_LEVEL a queued DPC runs at once, inside
+// KeInsertQueueDpc, so expect_before_lower counts it there instead of at the lower.
+static lower_test_t lower_tests[] = {
+    // Lowering to PASSIVE_LEVEL from each raised level.
+    { .expect_entry_irql = PASSIVE_LEVEL,  .raise_to = HIGH_LEVEL,     .lower_to = PASSIVE_LEVEL,
+      .expect_before_lower = 0, .expect_dpc_order = 1, .expect_apc_order = 2, .expect_irql = PASSIVE_LEVEL },
+    { .expect_entry_irql = PASSIVE_LEVEL,  .raise_to = DISPATCH_LEVEL, .lower_to = PASSIVE_LEVEL,
+      .expect_before_lower = 0, .expect_dpc_order = 1, .expect_apc_order = 2, .expect_irql = PASSIVE_LEVEL },
+    { .expect_entry_irql = PASSIVE_LEVEL,  .raise_to = APC_LEVEL,      .lower_to = PASSIVE_LEVEL,
+      .expect_before_lower = 1, .expect_dpc_order = 1, .expect_apc_order = 2, .expect_irql = PASSIVE_LEVEL },
+    // DISPATCH_LEVEL: lowering to the current level, twice, delivers nothing.
+    { .expect_entry_irql = PASSIVE_LEVEL,  .raise_to = DISPATCH_LEVEL, .lower_to = DISPATCH_LEVEL,
+      .expect_before_lower = 0, .expect_dpc_order = 0, .expect_apc_order = 0, .expect_irql = DISPATCH_LEVEL },
+    { .expect_entry_irql = DISPATCH_LEVEL, .raise_to = IRQL_NONE,      .lower_to = DISPATCH_LEVEL,
+      .expect_before_lower = 0, .expect_dpc_order = 0, .expect_apc_order = 0, .expect_irql = DISPATCH_LEVEL },
+    // DISPATCH_LEVEL to APC_LEVEL delivers only the DPC; the APC stays queued.
+    { .expect_entry_irql = DISPATCH_LEVEL, .raise_to = IRQL_NONE,      .lower_to = APC_LEVEL,
+      .expect_before_lower = 0, .expect_dpc_order = 1, .expect_apc_order = 0, .expect_irql = APC_LEVEL },
+    // APC_LEVEL: lowering to the current level, after a raise to it and without one, keeps the APC queued.
+    { .expect_entry_irql = APC_LEVEL,      .raise_to = APC_LEVEL,      .lower_to = APC_LEVEL,
+      .expect_before_lower = 1, .expect_dpc_order = 1, .expect_apc_order = 0, .expect_irql = APC_LEVEL },
+    { .expect_entry_irql = APC_LEVEL,      .raise_to = IRQL_NONE,      .lower_to = APC_LEVEL,
+      .expect_before_lower = 1, .expect_dpc_order = 1, .expect_apc_order = 0, .expect_irql = APC_LEVEL },
+    // APC_LEVEL to PASSIVE_LEVEL delivers the APC queued since the DISPATCH_LEVEL tests.
+    { .expect_entry_irql = APC_LEVEL,      .raise_to = IRQL_NONE,      .lower_to = PASSIVE_LEVEL,
+      .expect_before_lower = 1, .expect_dpc_order = 1, .expect_apc_order = 2, .expect_irql = PASSIVE_LEVEL },
+};
 
 TEST_FUNC(KfLowerIrql)
 {
     TEST_BEGIN();
 
-    // NOTE: values are recorded while raised and only checked after returning to PASSIVE_LEVEL,
+    // NOTE: results are recorded while raised and only checked back at PASSIVE_LEVEL,
     // since printing writes the log file.
 
-    BOOLEAN dpc_inserted, apc_inserted;
+    KeInitializeDpc(&dpc, dpc_routine, NULL);
+    KeInitializeApc(&apc, KeGetCurrentThread(), apc_routine, NULL, NULL, KernelMode, NULL);
 
-    // Test 1: lowering one level at a time from DISPATCH_LEVEL. Lowering to the current level
-    // delivers nothing. The DPC runs at DISPATCH_LEVEL once the level drops below it, and the
-    // kernel APC runs at APC_LEVEL once the level drops to PASSIVE_LEVEL.
-    KIRQL old_irql = queue_dpc_and_apc(&dpc_inserted, &apc_inserted);
-    KfLowerIrql(DISPATCH_LEVEL);
-    ULONG count_at_dispatch = delivery_count;
-    KIRQL irql_at_dispatch = KeGetCurrentIrql();
-    KfLowerIrql(APC_LEVEL);
-    ULONG dpc_order_at_apc = dpc_order;
-    ULONG apc_order_at_apc = apc_order;
-    KIRQL irql_at_apc = KeGetCurrentIrql();
-    KfLowerIrql(old_irql);
-    KIRQL irql_at_passive = KeGetCurrentIrql();
-    GEN_CHECK(old_irql, ==, PASSIVE_LEVEL, "old_irql");
-    GEN_CHECK(dpc_inserted, ==, TRUE, "dpc_inserted");
-    GEN_CHECK(apc_inserted, ==, TRUE, "apc_inserted");
-    GEN_CHECK(count_at_dispatch, ==, 0, "delivered_at_dispatch");
-    GEN_CHECK(irql_at_dispatch, ==, DISPATCH_LEVEL, "irql_at_dispatch");
-    GEN_CHECK(dpc_order_at_apc, ==, 1, "dpc_order_at_apc");
-    GEN_CHECK(apc_order_at_apc, ==, 0, "apc_order_at_apc");
-    GEN_CHECK(irql_at_apc, ==, APC_LEVEL, "irql_at_apc");
-    GEN_CHECK(apc_order, ==, 2, "apc_order_at_passive");
-    GEN_CHECK(irql_at_passive, ==, PASSIVE_LEVEL, "irql_at_passive");
-    GEN_CHECK(dpc_irql, ==, DISPATCH_LEVEL, "dpc_irql");
-    GEN_CHECK(apc_irql, ==, APC_LEVEL, "apc_irql");
+    const ULONG count = sizeof(lower_tests) / sizeof(lower_tests[0]);
 
-    // Test 2: lowering straight from HIGH_LEVEL to PASSIVE_LEVEL delivers both, the DPC first.
-    old_irql = queue_dpc_and_apc(&dpc_inserted, &apc_inserted);
-    KfRaiseIrql(HIGH_LEVEL);
-    KfLowerIrql(old_irql);
-    KIRQL irql_after_jump = KeGetCurrentIrql();
-    GEN_CHECK(dpc_inserted, ==, TRUE, "jump_dpc_inserted");
-    GEN_CHECK(apc_inserted, ==, TRUE, "jump_apc_inserted");
-    GEN_CHECK(dpc_order, ==, 1, "jump_dpc_order");
-    GEN_CHECK(apc_order, ==, 2, "jump_apc_order");
-    GEN_CHECK(irql_after_jump, ==, PASSIVE_LEVEL, "irql_after_jump");
-    GEN_CHECK(dpc_irql, ==, DISPATCH_LEVEL, "jump_dpc_irql");
-    GEN_CHECK(apc_irql, ==, APC_LEVEL, "jump_apc_irql");
+    for (ULONG i = 0; i < count; i++) {
+        lower_test_t* t = &lower_tests[i];
+
+        delivery_count = dpc_order = apc_order = 0;
+        dpc_irql = apc_irql = IRQL_NONE;
+        t->entry_irql = KeGetCurrentIrql();
+        if (t->raise_to != IRQL_NONE) {
+            KfRaiseIrql(t->raise_to);
+        }
+        KeInsertQueueDpc(&dpc, NULL, NULL);
+        KeInsertQueueApc(&apc, NULL, NULL, IO_NO_INCREMENT);
+        t->before_lower = delivery_count;
+
+        KfLowerIrql(t->lower_to);
+        t->dpc_order = dpc_order;
+        t->apc_order = apc_order;
+        t->dpc_irql = dpc_irql;
+        t->apc_irql = apc_irql;
+        t->irql = KeGetCurrentIrql();
+    }
+
+    for (ULONG i = 0; i < count; i++) {
+        lower_test_t* t = &lower_tests[i];
+        GEN_CHECK_ARRAY_MEMBER_INDEX(lower_tests, entry_irql, ==, expect_entry_irql, "lower_tests", i);
+        GEN_CHECK_ARRAY_MEMBER_INDEX(lower_tests, before_lower, ==, expect_before_lower, "lower_tests", i);
+        GEN_CHECK_ARRAY_MEMBER_INDEX(lower_tests, dpc_order, ==, expect_dpc_order, "lower_tests", i);
+        GEN_CHECK_ARRAY_MEMBER_INDEX(lower_tests, apc_order, ==, expect_apc_order, "lower_tests", i);
+        KIRQL expect_dpc_irql = t->expect_dpc_order ? DISPATCH_LEVEL : IRQL_NONE;
+        KIRQL expect_apc_irql = t->expect_apc_order ? APC_LEVEL : IRQL_NONE;
+        GEN_CHECK_ARRAY_MEMBER_DIRECT(t->dpc_irql, ==, expect_dpc_irql, "lower_tests", i, "dpc_irql");
+        GEN_CHECK_ARRAY_MEMBER_DIRECT(t->apc_irql, ==, expect_apc_irql, "lower_tests", i, "apc_irql");
+        GEN_CHECK_ARRAY_MEMBER_INDEX(lower_tests, irql, ==, expect_irql, "lower_tests", i);
+    }
 
     TEST_END();
 }
