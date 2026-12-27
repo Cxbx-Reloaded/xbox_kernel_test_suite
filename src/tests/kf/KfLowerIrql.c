@@ -12,7 +12,7 @@ static volatile ULONG apc_order;
 static volatile KIRQL dpc_irql;
 static volatile KIRQL apc_irql;
 
-// Marks "no KfRaiseIrql call" in raise_to, and "routine did not run" in the recorded IRQLs.
+// In raise_to: the test does not call KfRaiseIrql. In dpc_irql and apc_irql: the routine did not run.
 #define IRQL_NONE (KIRQL)-1
 
 static VOID NTAPI dpc_routine(PKDPC Dpc, PVOID DeferredContext, PVOID SystemArgument1, PVOID SystemArgument2)
@@ -53,27 +53,31 @@ typedef struct {
 // expect_entry_irql makes explicit. Below DISPATCH_LEVEL a queued DPC runs at once, inside
 // KeInsertQueueDpc, so expect_before_lower counts it there instead of at the lower.
 static lower_test_t lower_tests[] = {
-    // Lowering to PASSIVE_LEVEL from each raised level.
+    // Test #1: raise to HIGH_LEVEL, lower to PASSIVE_LEVEL. Both are delivered, the DPC first.
     { .expect_entry_irql = PASSIVE_LEVEL,  .raise_to = HIGH_LEVEL,     .lower_to = PASSIVE_LEVEL,
       .expect_before_lower = 0, .expect_dpc_order = 1, .expect_apc_order = 2, .expect_irql = PASSIVE_LEVEL },
+    // Test #2: raise to DISPATCH_LEVEL, lower to PASSIVE_LEVEL. Same as test #1.
     { .expect_entry_irql = PASSIVE_LEVEL,  .raise_to = DISPATCH_LEVEL, .lower_to = PASSIVE_LEVEL,
       .expect_before_lower = 0, .expect_dpc_order = 1, .expect_apc_order = 2, .expect_irql = PASSIVE_LEVEL },
+    // Test #3: raise to APC_LEVEL, lower to PASSIVE_LEVEL. The DPC already runs while queued.
     { .expect_entry_irql = PASSIVE_LEVEL,  .raise_to = APC_LEVEL,      .lower_to = PASSIVE_LEVEL,
       .expect_before_lower = 1, .expect_dpc_order = 1, .expect_apc_order = 2, .expect_irql = PASSIVE_LEVEL },
-    // DISPATCH_LEVEL: lowering to the current level, twice, delivers nothing.
+    // Test #4: raise to DISPATCH_LEVEL, lower to DISPATCH_LEVEL. Nothing is delivered.
     { .expect_entry_irql = PASSIVE_LEVEL,  .raise_to = DISPATCH_LEVEL, .lower_to = DISPATCH_LEVEL,
       .expect_before_lower = 0, .expect_dpc_order = 0, .expect_apc_order = 0, .expect_irql = DISPATCH_LEVEL },
+    // Test #5: no raise, lower to DISPATCH_LEVEL again. Still nothing is delivered.
     { .expect_entry_irql = DISPATCH_LEVEL, .raise_to = IRQL_NONE,      .lower_to = DISPATCH_LEVEL,
       .expect_before_lower = 0, .expect_dpc_order = 0, .expect_apc_order = 0, .expect_irql = DISPATCH_LEVEL },
-    // DISPATCH_LEVEL to APC_LEVEL delivers only the DPC; the APC stays queued.
+    // Test #6: no raise, lower to APC_LEVEL. Only the DPC is delivered; the APC stays queued.
     { .expect_entry_irql = DISPATCH_LEVEL, .raise_to = IRQL_NONE,      .lower_to = APC_LEVEL,
       .expect_before_lower = 0, .expect_dpc_order = 1, .expect_apc_order = 0, .expect_irql = APC_LEVEL },
-    // APC_LEVEL: lowering to the current level, after a raise to it and without one, keeps the APC queued.
+    // Test #7: raise to APC_LEVEL, lower to APC_LEVEL. The APC stays queued.
     { .expect_entry_irql = APC_LEVEL,      .raise_to = APC_LEVEL,      .lower_to = APC_LEVEL,
       .expect_before_lower = 1, .expect_dpc_order = 1, .expect_apc_order = 0, .expect_irql = APC_LEVEL },
+    // Test #8: no raise, lower to APC_LEVEL again. The APC still stays queued.
     { .expect_entry_irql = APC_LEVEL,      .raise_to = IRQL_NONE,      .lower_to = APC_LEVEL,
       .expect_before_lower = 1, .expect_dpc_order = 1, .expect_apc_order = 0, .expect_irql = APC_LEVEL },
-    // APC_LEVEL to PASSIVE_LEVEL delivers the APC queued since the DISPATCH_LEVEL tests.
+    // Test #9: no raise, lower to PASSIVE_LEVEL. The APC queued since test #4 is delivered.
     { .expect_entry_irql = APC_LEVEL,      .raise_to = IRQL_NONE,      .lower_to = PASSIVE_LEVEL,
       .expect_before_lower = 1, .expect_dpc_order = 1, .expect_apc_order = 2, .expect_irql = PASSIVE_LEVEL },
 };
