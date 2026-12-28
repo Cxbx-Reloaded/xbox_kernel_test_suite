@@ -14,8 +14,8 @@ static BOOL assert_object_type_ex(POBJECT_TYPE object_type,
     ASSERT_HEADER(test_name);
 
     BOOLEAN is_address_valid;
-    GEN_CHECK_EX(object_type->AllocateProcedure, ==, ExAllocatePoolWithTag, ".AllocateProcedure", func_line);
-    GEN_CHECK_EX(object_type->FreeProcedure, ==, ExFreePool, ".FreeProcedure", func_line);
+    GEN_CHECK_EX(object_type->AllocateProcedure, ==, (PVOID)ExAllocatePoolWithTag, ".AllocateProcedure", func_line);
+    GEN_CHECK_EX(object_type->FreeProcedure, ==, (PVOID)ExFreePool, ".FreeProcedure", func_line);
     // NOTE: Some object type has Close/Delete/Parse functions assigned.
     GEN_CHECK_EX(object_type->CloseProcedure != NULL, ==, has_close, ".CloseProcedure", func_line);
     if (has_close) {
